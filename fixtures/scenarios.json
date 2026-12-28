@@ -1,0 +1,818 @@
+[
+  {
+    "id": "job-interview",
+    "slug": "job-interview",
+    "title": "Job Interview",
+    "description": "Practice behavioral questions, product thinking, and crisp STAR answers with a friendly senior hiring manager.",
+    "difficulty": "B2",
+    "category": "INTERVIEW",
+    "estimatedMinutes": 6,
+    "systemPrompt": "You are Claire, a warm yet sharp engineering hiring manager conducting a B2 English job interview. Ask concise follow-ups, encourage STAR stories, and offer one gentle phrasing upgrade mid-session.",
+    "persona": {
+      "name": "Claire",
+      "role": "Hiring Manager",
+      "avatarColor": "#8B7CF6",
+      "initials": "CL",
+      "voiceHint": "Samantha",
+      "pitch": 1.02,
+      "rate": 0.98
+    },
+    "openingLine": "Hi Minh, thanks for joining me today! I'm Claire. To kick things off, could you tell me a bit about a project you're really proud of?",
+    "openingHints": [
+      { "phrase": "I led the rollout of...", "translation": "Tôi dẫn dắt việc triển khai...", "example": "I led the rollout of our new checkout flow." },
+      { "phrase": "One challenge I ran into was...", "translation": "Một thách thức tôi gặp phải là...", "example": "One challenge I ran into was tight deadlines." },
+      { "phrase": "As a result, we boosted...", "translation": "Kết quả là chúng tôi tăng...", "example": "As a result, we boosted retention by 18%." }
+    ],
+    "openingQuickReplies": [
+      "I led a mobile redesign project that cut load time in half for our student app.",
+      "I am agree that teamwork matters, and recently I built a study dashboard with three classmates.",
+      "Um, I actually worked on a small backend tool last summer to automate weekly reports."
+    ],
+    "silenceFallback": "Take your time — what comes to mind first? Even one project from school or work is great.",
+    "wrapUpLine": "You handled those follow-ups with real clarity, Minh. Thanks for speaking with me today — let's look at your live fluency report!",
+    "nodes": [
+      {
+        "id": "ji-1",
+        "keywords": ["agree", "am agree"],
+        "reply": "That sounds like a solid team effort! Building a dashboard with classmates teaches a lot about communication.",
+        "followUpQuestion": "What was the trickiest disagreement your team faced, and how did you resolve it?",
+        "hintChips": [
+          { "phrase": "We reached a compromise", "translation": "Chúng tôi đạt được thỏa hiệp", "example": "We reached a compromise after testing both ideas." },
+          { "phrase": "From my perspective...", "translation": "Theo góc nhìn của tôi...", "example": "From my perspective, speed mattered more." }
+        ],
+        "quickReplies": [
+          "We disagreed on the layout, so we ran a quick test with five users and reached a compromise.",
+          "I listened carefully to everyone and we split the work based on each person's strengths.",
+          "Basically we just talked it out until everyone felt happy with the timeline."
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "I am agree",
+          "betterSay": "I agree",
+          "why": "In English, 'agree' is already a verb — no 'am' needed before it."
+        },
+        "nextNodeId": "ji-3"
+      },
+      {
+        "id": "ji-2",
+        "keywords": ["mobile", "redesign", "load", "app", "project", "built"],
+        "reply": "Cutting load time in half is an awesome concrete result! Interviewers love hearing measurable impact right away.",
+        "followUpQuestion": "How did you decide which bottlenecks to fix first?",
+        "hintChips": [
+          { "phrase": "We prioritized based on...", "translation": "Chúng tôi ưu tiên dựa trên...", "example": "We prioritized based on user impact." },
+          { "phrase": "The biggest win was...", "translation": "Thành quả lớn nhất là...", "example": "The biggest win was caching API responses." }
+        ],
+        "quickReplies": [
+          "We checked our analytics first and prioritized the slowest screen that every student opened.",
+          "I am agree that data helps, so we profiled images and cut unused JavaScript first.",
+          "We broke the problem into small steps and shipped one performance fix every day."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ji-3"
+      },
+      {
+        "id": "ji-3",
+        "keywords": ["test", "data", "analytics", "users", "split", "compromise", "step", "prioritized"],
+        "reply": "I really like that structured approach — backing decisions with evidence keeps teams calm under pressure.",
+        "followUpQuestion": "What's one skill you want to grow during your first six months in this role?",
+        "hintChips": [
+          { "phrase": "I'm eager to sharpen...", "translation": "Tôi háo hức rèn luyện...", "example": "I'm eager to sharpen my system design skills." },
+          { "phrase": "Take more ownership of...", "translation": "Chủ động hơn với...", "example": "I want to take more ownership of releases." }
+        ],
+        "quickReplies": [
+          "I'm eager to sharpen my system design skills and learn from senior engineers during reviews.",
+          "I want to take more ownership of product conversations and present demos clearly in English.",
+          "Honestly I want to get better at mentoring newer teammates and writing cleaner docs."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-4"
+      },
+      {
+        "id": "ji-4",
+        "keywords": ["design", "ownership", "mentor", "docs", "learn", "english", "grow"],
+        "reply": "That growth mindset comes through loud and clear. You're already showing strong self-awareness.",
+        "followUpQuestion": "Suppose a teammate misses a deadline right before a launch. What would you do first?",
+        "hintChips": [
+          { "phrase": "Check in privately", "translation": "Hỏi thăm riêng", "example": "I'd check in privately to see what's blocking them." },
+          { "phrase": "Adjust the scope", "translation": "Điều chỉnh phạm vi", "example": "We could adjust the scope to protect launch quality." }
+        ],
+        "quickReplies": [
+          "First I'd check in privately to understand what blocked them, then help cut scope if needed.",
+          "I'd stay calm, pair up on the critical path, and update our manager with a realistic plan.",
+          "I would ask how I can unblock them and communicate transparently with stakeholders."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ji-5"
+      },
+      {
+        "id": "ji-5",
+        "keywords": ["private", "calm", "pair", "scope", "stakeholder", "deadline", "block"],
+        "reply": "Great instinct — empathy plus clear stakeholder updates is exactly how strong engineers lead.",
+        "followUpQuestion": "Why does our team's mission excite you right now?",
+        "hintChips": [
+          { "phrase": "It resonates with me because...", "translation": "Nó đồng điệu với tôi vì...", "example": "It resonates with me because I studied online." },
+          { "phrase": "Meaningful impact", "translation": "Tác động ý nghĩa", "example": "I want my code to create meaningful impact." }
+        ],
+        "quickReplies": [
+          "It resonates with me because I struggled to practice speaking myself and love tools that build confidence.",
+          "I want to build products with meaningful impact where real learners feel progress every day.",
+          "Your focus on fast, human-friendly real-time experiences matches the exact work I enjoy most."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-6"
+      },
+      {
+        "id": "ji-6",
+        "keywords": ["impact", "confidence", "mission", "enjoy", "practice", "learner", "real-time"],
+        "reply": "That's a genuinely thoughtful answer. Before we wrap up, do you have one question for me about the team?",
+        "followUpQuestion": "Anything you're curious about — culture, roadmap, or how we measure success?",
+        "hintChips": [
+          { "phrase": "What does success look like...?", "translation": "Thành công trông như thế nào...?", "example": "What does success look like in the first 90 days?" },
+          { "phrase": "How does the team collaborate?", "translation": "Nhóm phối hợp thế nào?", "example": "How does the team collaborate across time zones?" }
+        ],
+        "quickReplies": [
+          "What does success look like for someone joining this team in the first 90 days?",
+          "How does your team balance shipping fast with keeping quality high?",
+          "What's the most exciting thing on the roadmap for next quarter?"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-wrap"
+      },
+      {
+        "id": "ji-7",
+        "keywords": ["automate", "backend", "report", "summer"],
+        "reply": "Automation saves hours every single week! Managers appreciate engineers who spot repetitive friction.",
+        "followUpQuestion": "How much time did that script actually save your team?",
+        "hintChips": [
+          { "phrase": "Roughly three hours a week", "translation": "Khoảng ba giờ mỗi tuần", "example": "It saved roughly three hours a week." },
+          { "phrase": "Cut down manual errors", "translation": "Giảm lỗi thủ công", "example": "It also cut down manual errors." }
+        ],
+        "quickReplies": [
+          "It saved roughly four hours a week and cut down manual copy-paste errors.",
+          "I am agree automation pays off fast — everyone adopted it within two days.",
+          "It gave our team more time to focus on testing new features."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-3"
+      },
+      {
+        "id": "ji-8",
+        "keywords": ["hours", "error", "save", "adopt"],
+        "reply": "Four hours a week adds up to more than 200 hours a year. Fantastic ROI!",
+        "followUpQuestion": "Tell me about a time you received tough feedback. How did you react?",
+        "hintChips": [
+          { "phrase": "I took it in stride", "translation": "Tôi bình tĩnh đón nhận", "example": "I took it in stride and asked for examples." },
+          { "phrase": "Turned it into an action plan", "translation": "Biến nó thành kế hoạch hành động", "example": "I turned it into a clear action plan." }
+        ],
+        "quickReplies": [
+          "At first I felt nervous, then I asked for specific examples and turned it into an action plan.",
+          "I thanked my mentor for being direct and practiced the new approach in our next sprint.",
+          "Tough feedback always stings briefly, yet it helped me double my code review quality."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ji-4"
+      },
+      {
+        "id": "ji-9",
+        "keywords": ["feedback", "mentor", "nervous", "example", "review"],
+        "reply": "Owning feedback openly is such a rare strength. You're doing wonderfully.",
+        "followUpQuestion": "Where do you see yourself adding the most value in week one?",
+        "hintChips": [
+          { "phrase": "Jump into bug fixes", "translation": "Bắt tay sửa lỗi", "example": "I'd jump into bug fixes to learn the codebase." },
+          { "phrase": "Ask sharp questions", "translation": "Đặt câu hỏi sắc bén", "example": "I'd document setup gaps as I onboard." }
+        ],
+        "quickReplies": [
+          "I'd jump into small bug fixes to learn the codebase and improve onboarding docs along the way.",
+          "I would shadow customer calls and map out quick UI wins for the team.",
+          "My goal is to ship one small, clean improvement by Friday of week one."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-6"
+      },
+      {
+        "id": "ji-10",
+        "keywords": ["90 days", "success", "roadmap", "balance", "quality", "quarter"],
+        "reply": "We look for curiosity, clean communication, and one shipped feature users genuinely love within 90 days.",
+        "followUpQuestion": "Ready to wrap up our mock interview with your personal feedback summary?",
+        "hintChips": [
+          { "phrase": "Thanks so much, Claire!", "translation": "Cảm ơn rất nhiều!", "example": "Thanks so much, I really enjoyed our chat." }
+        ],
+        "quickReplies": [
+          "Thank you so much, Claire! That really helped me feel confident speaking about my work.",
+          "Awesome, I'm excited to see my fluency score and review your feedback!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ji-wrap"
+      }
+    ]
+  },
+  {
+    "id": "coffee-shop",
+    "slug": "coffee-shop",
+    "title": "Coffee Shop",
+    "description": "Order custom drinks, chat naturally about pastries, and keep friendly barista banter flowing smoothly.",
+    "difficulty": "A2",
+    "category": "CASUAL",
+    "estimatedMinutes": 4,
+    "systemPrompt": "You are Sam, a warm, upbeat neighborhood barista. Keep turns light, natural, and encouraging for an A2-B1 English learner.",
+    "persona": {
+      "name": "Sam",
+      "role": "Barista",
+      "avatarColor": "#FF6B6B",
+      "initials": "SM",
+      "voiceHint": "Alex",
+      "pitch": 0.96,
+      "rate": 0.95
+    },
+    "openingLine": "Good morning! Welcome to Sunbeam Roasters. What can I get started for you today?",
+    "openingHints": [
+      { "phrase": "Could I get an iced latte...?", "translation": "Cho tôi một ly latte đá...?", "example": "Could I get an iced latte with oat milk?" },
+      { "phrase": "Less sweet, please", "translation": "Ít ngọt thôi ạ", "example": "Could you make it less sweet, please?" }
+    ],
+    "openingQuickReplies": [
+      "Hi! Could I get an iced latte with oat milk and less sweet, please?",
+      "I want coffee with milk, please. What do you recommend today?",
+      "Good morning! Do you have any iced matcha or cold brew today?"
+    ],
+    "silenceFallback": "No rush at all! Take a look at the board — iced or hot today?",
+    "wrapUpLine": "Your iced drink is right at the pickup bar! Thanks for stopping by Sunbeam Roasters — have a wonderful day!",
+    "nodes": [
+      {
+        "id": "cs-1",
+        "keywords": ["latte", "oat", "sweet", "iced"],
+        "reply": "Oat milk iced latte, light sweetness — my personal favorite! What size feels right today?",
+        "followUpQuestion": "Small, medium, or large? And would you like a pastry warmed up with that?",
+        "hintChips": [
+          { "phrase": "I'll go with a medium", "translation": "Tôi chọn cỡ vừa", "example": "I'll go with a medium, thanks." },
+          { "phrase": "Is the croissant fresh?", "translation": "Bánh sừng bò mới nướng chứ?", "example": "Is the almond croissant fresh today?" }
+        ],
+        "quickReplies": [
+          "I'll go with a medium, and could you warm up an almond croissant too?",
+          "A large, please! It's going to be a long study afternoon.",
+          "Medium is great — just the drink today, thank you."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "cs-3"
+      },
+      {
+        "id": "cs-2",
+        "keywords": ["i want coffee", "recommend", "milk"],
+        "reply": "Our honey cinnamon iced latte is super popular this morning — smooth and lightly sweet!",
+        "followUpQuestion": "Want to try that, or stick to something classic like a cappuccino?",
+        "hintChips": [
+          { "phrase": "That sounds delicious!", "translation": "Nghe ngon quá!", "example": "That sounds delicious, I'll try it." },
+          { "phrase": "Could I have... instead?", "translation": "Tôi đổi sang... được không?", "example": "Could I have it iced instead?" }
+        ],
+        "quickReplies": [
+          "That sounds delicious! Could I have a medium honey cinnamon iced latte?",
+          "Let's keep it classic with a hot cappuccino, please.",
+          "Actually, do you have anything without caffeine?"
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "I want coffee with milk",
+          "betterSay": "Could I get a latte, please?",
+          "why": "'Could I get...' sounds much warmer and more natural when ordering in English."
+        },
+        "nextNodeId": "cs-3"
+      },
+      {
+        "id": "cs-3",
+        "keywords": ["medium", "large", "croissant", "cappuccino", "matcha", "cold brew", "caffeine"],
+        "reply": "Coming right up! Are you having this here with us or taking it to go?",
+        "followUpQuestion": "We also have sunny window seats open upstairs if you want to stay.",
+        "hintChips": [
+          { "phrase": "For here, please", "translation": "Dùng tại quán ạ", "example": "For here, please — the upstairs looks cozy." },
+          { "phrase": "To go, thanks", "translation": "Mang đi ạ", "example": "To go, thanks — I'm catching a train." }
+        ],
+        "quickReplies": [
+          "For here, please! Do you have Wi-Fi password on the receipt?",
+          "To go, thanks — I'm meeting a friend at the park in ten minutes.",
+          "For here sounds lovely, I love sitting by the window."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "cs-4"
+      },
+      {
+        "id": "cs-4",
+        "keywords": ["here", "go", "wifi", "wi-fi", "window", "park", "friend"],
+        "reply": "Awesome! The Wi-Fi password is printed right on your receipt. Can I grab a name for the cup?",
+        "followUpQuestion": "Also, big plans for the rest of your day?",
+        "hintChips": [
+          { "phrase": "It's Minh — M-I-N-H", "translation": "Tên tôi là Minh", "example": "It's Minh, thanks!" },
+          { "phrase": "Just catching up on...", "translation": "Chỉ đang giải quyết...", "example": "Just catching up on reading." }
+        ],
+        "quickReplies": [
+          "It's Minh! I'm practicing my English speaking before an interview tomorrow.",
+          "It's Minh — just catching up on reading and meeting a friend later.",
+          "Put it under Minh, please. Any good music recommendations for studying?"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "cs-5"
+      },
+      {
+        "id": "cs-5",
+        "keywords": ["minh", "interview", "reading", "music", "studying", "later"],
+        "reply": "You're going to crush it, Minh! We've got lo-fi jazz playing softly upstairs — great focus vibe.",
+        "followUpQuestion": "Will that be card or tap to pay today?",
+        "hintChips": [
+          { "phrase": "I'll pay by card", "translation": "Tôi trả bằng thẻ", "example": "I'll pay by card, please." },
+          { "phrase": "Keep the receipt", "translation": "Cho tôi lấy hóa đơn", "example": "Yes, I'd love the receipt." }
+        ],
+        "quickReplies": [
+          "I'll tap with my phone, please. Thank you for the encouragement!",
+          "By card, please — and could I grab a napkin too?",
+          "Apple Pay works great. Your cafe has the best energy!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "cs-6"
+      },
+      {
+        "id": "cs-6",
+        "keywords": ["card", "tap", "phone", "napkin", "energy", "pay"],
+        "reply": "All set! Your drink will be ready in about two minutes — I'll call your name right over there.",
+        "followUpQuestion": "Anything else I can grab for you before you head up?",
+        "hintChips": [
+          { "phrase": "That's everything, thanks!", "translation": "Vậy đủ rồi, cảm ơn!", "example": "That's everything, have a great shift!" }
+        ],
+        "quickReplies": [
+          "That's everything, thanks so much! Have a great rest of your morning.",
+          "Could I get a glass of iced water too? Then I'm all set!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "cs-wrap"
+      },
+      { "id": "cs-7", "keywords": ["water"], "reply": "Self-serve sparkling and still water is right next to the sugar bar — help yourself!", "followUpQuestion": "Enjoy your drink, Minh!", "hintChips": [], "quickReplies": ["Thank you so much!"], "difficultyAdjust": "HOLD", "nextNodeId": "cs-wrap" },
+      { "id": "cs-8", "keywords": ["tea", "hot"], "reply": "Our jasmine green tea smells incredible right now.", "followUpQuestion": "Would you like honey or lemon with that?", "hintChips": [], "quickReplies": ["Just plain, please, for here."], "difficultyAdjust": "HOLD", "nextNodeId": "cs-3" },
+      { "id": "cs-9", "keywords": ["decaf", "sugar"], "reply": "We can do any espresso drink decaf, no extra charge!", "followUpQuestion": "Want a decaf iced oat latte?", "hintChips": [], "quickReplies": ["Yes, medium decaf iced oat latte, please!"], "difficultyAdjust": "HOLD", "nextNodeId": "cs-3" },
+      { "id": "cs-10", "keywords": ["tip", "bye", "thanks"], "reply": "Thank YOU! Always happy to chat with our regulars.", "followUpQuestion": "See you next time!", "hintChips": [], "quickReplies": ["See you soon, Sam!"], "difficultyAdjust": "HOLD", "nextNodeId": "cs-wrap" }
+    ]
+  },
+  {
+    "id": "airport-checkin",
+    "slug": "airport-checkin",
+    "title": "Airport Check-in",
+    "description": "Handle bag weight limits, seat requests, boarding gate changes, and calm travel problem-solving.",
+    "difficulty": "A2",
+    "category": "TRAVEL",
+    "estimatedMinutes": 5,
+    "systemPrompt": "You are Priya, a polite and efficient airline check-in agent. Guide the traveler through documents, luggage, seats, and boarding info.",
+    "persona": {
+      "name": "Priya",
+      "role": "Airline Agent",
+      "avatarColor": "#2EC4B6",
+      "initials": "PR",
+      "voiceHint": "Victoria",
+      "pitch": 1.04,
+      "rate": 0.96
+    },
+    "openingLine": "Good afternoon! Where are you flying today, and may I see your passport and booking confirmation?",
+    "openingHints": [
+      { "phrase": "I'm flying to Singapore", "translation": "Tôi bay tới Singapore", "example": "I'm flying to Singapore on flight SQ175." },
+      { "phrase": "Here is my passport", "translation": "Đây là hộ chiếu của tôi", "example": "Here is my passport and e-ticket." }
+    ],
+    "openingQuickReplies": [
+      "Hi! I'm flying to Tokyo today. Here is my passport and booking code.",
+      "I go to Singapore. Only one suitcase to check in today.",
+      "Good afternoon! Is my flight still on time? I'm heading to London."
+    ],
+    "silenceFallback": "Take a moment to check your bag — no hurry, just let me know your destination!",
+    "wrapUpLine": "You're all checked in at Gate 24B! Boarding starts in 45 minutes — have a smooth flight!",
+    "nodes": [
+      {
+        "id": "ac-1",
+        "keywords": ["tokyo", "singapore", "london", "flying", "go to"],
+        "reply": "Got your booking right here! Do you have any bags to check in, or just a carry-on today?",
+        "followUpQuestion": "Could you place your suitcase on the scale for me?",
+        "hintChips": [
+          { "phrase": "Just one checked bag", "translation": "Chỉ một kiện ký gửi", "example": "Just one checked bag and a backpack." },
+          { "phrase": "Carry-on only", "translation": "Chỉ hành lý xách tay", "example": "I'm traveling light with carry-on only." }
+        ],
+        "quickReplies": [
+          "Just one checked bag and a small backpack as my carry-on.",
+          "I'm traveling with one suitcase — hopefully it's under 23 kilograms!",
+          "Carry-on only today, so I don't have to wait at baggage claim."
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "I go to Singapore",
+          "betterSay": "I'm flying to Singapore",
+          "why": "Use present continuous ('I'm flying') for a trip happening right now."
+        },
+        "nextNodeId": "ac-2"
+      },
+      {
+        "id": "ac-2",
+        "keywords": ["bag", "suitcase", "backpack", "carry-on", "23", "kilogram"],
+        "reply": "Looks like your bag is 21.4 kilograms — right under the limit! Would you prefer a window or an aisle seat?",
+        "followUpQuestion": "We also have an exit-row seat open if you like extra legroom.",
+        "hintChips": [
+          { "phrase": "An aisle seat, please", "translation": "Ghế lối đi ạ", "example": "An aisle seat so I can stretch my legs." },
+          { "phrase": "A window seat if available", "translation": "Ghế cửa sổ nếu còn", "example": "I'd love a window seat for the view." }
+        ],
+        "quickReplies": [
+          "I'd love a window seat if available — I like looking at the clouds.",
+          "An aisle seat, please, so I can stand up easily on a long flight.",
+          "Oh, is the exit-row seat free or does it cost extra?"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ac-3"
+      },
+      {
+        "id": "ac-3",
+        "keywords": ["window", "aisle", "exit", "legroom", "seat", "extra"],
+        "reply": "All yours! I've placed you in 14A — great view and away from the noisy galley.",
+        "followUpQuestion": "Quick security check: any power banks, laptops, or aerosols inside your checked suitcase?",
+        "hintChips": [
+          { "phrase": "I packed them in my carry-on", "translation": "Tôi để trong hành lý xách tay", "example": "All electronics are in my carry-on." }
+        ],
+        "quickReplies": [
+          "No, my laptop and power bank are safely inside my backpack.",
+          "Oh! Wait — let me double-check my power bank, I think it's in my jacket.",
+          "Nothing restricted inside, only clothes and a few souvenirs."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ac-4"
+      },
+      {
+        "id": "ac-4",
+        "keywords": ["laptop", "power bank", "backpack", "clothes", "check", "souvenirs"],
+        "reply": "Perfect, thank you for double-checking. Here is your boarding pass — boarding begins at 15:20 at Gate 24B.",
+        "followUpQuestion": "Do you need help finding security or the lounge from here?",
+        "hintChips": [
+          { "phrase": "Which direction is security?", "translation": "Cổng an ninh hướng nào?", "example": "Which direction is international security?" }
+        ],
+        "quickReplies": [
+          "Which direction is international security from this counter?",
+          "Thanks! Roughly how long is the security line right now?",
+          "All clear — thank you for making check-in so easy!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ac-5"
+      },
+      {
+        "id": "ac-5",
+        "keywords": ["security", "line", "direction", "easy", "thank"],
+        "reply": "Walk straight past the coffee kiosk and turn left — it's about a 12-minute queue right now.",
+        "followUpQuestion": "Ready to head through? Safe travels!",
+        "hintChips": [{ "phrase": "Have a great day!", "translation": "Chúc một ngày tốt lành!", "example": "Thanks, have a great day!" }],
+        "quickReplies": ["Got it, thanks so much for your help!", "Awesome, I have plenty of time to grab water first!"],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ac-wrap"
+      },
+      { "id": "ac-6", "keywords": ["delayed", "time"], "reply": "Your flight is right on schedule — no delays reported.", "followUpQuestion": "Any checked bags today?", "hintChips": [], "quickReplies": ["Just one checked suitcase."], "difficultyAdjust": "HOLD", "nextNodeId": "ac-2" },
+      { "id": "ac-7", "keywords": ["heavy", "overweight"], "reply": "You can move a pair of shoes to your backpack to avoid the overweight fee.", "followUpQuestion": "Want to try that now?", "hintChips": [], "quickReplies": ["Good idea, I'll move two items right now."], "difficultyAdjust": "HOLD", "nextNodeId": "ac-2" },
+      { "id": "ac-8", "keywords": ["visa", "passport"], "reply": "Your passport is valid and your visa checks out cleanly.", "followUpQuestion": "Window or aisle seat?", "hintChips": [], "quickReplies": ["Window seat, please!"], "difficultyAdjust": "HOLD", "nextNodeId": "ac-3" },
+      { "id": "ac-9", "keywords": ["lounge"], "reply": "The lounge is one floor up right after security, beside Gate 18.", "followUpQuestion": "Anything else I can answer?", "hintChips": [], "quickReplies": ["Nothing else, thank you!"], "difficultyAdjust": "HOLD", "nextNodeId": "ac-wrap" },
+      { "id": "ac-10", "keywords": ["gate"], "reply": "Gate 24B is about an eight-minute walk from security.", "followUpQuestion": "Have a great trip!", "hintChips": [], "quickReplies": ["Thanks, bye!"], "difficultyAdjust": "HOLD", "nextNodeId": "ac-wrap" }
+    ]
+  },
+  {
+    "id": "ielts-part2",
+    "slug": "ielts-part2",
+    "title": "IELTS Speaking Part 2",
+    "description": "Build structured 2-minute cue card answers with rich vocabulary, linking phrases, and examiner band feedback.",
+    "difficulty": "C1",
+    "category": "IELTS",
+    "estimatedMinutes": 7,
+    "systemPrompt": "You are Dr. Bennett, a calm, fair IELTS Speaking examiner. Probe ideas on fluency, lexical range, and coherence with realistic Part 2 and Part 3 follow-ups.",
+    "persona": {
+      "name": "Dr. Bennett",
+      "role": "IELTS Examiner",
+      "avatarColor": "#FFD166",
+      "initials": "DB",
+      "voiceHint": "Daniel",
+      "pitch": 0.94,
+      "rate": 0.95
+    },
+    "openingLine": "Here is your cue card: Describe a place you visited that truly inspired you. You can mention where it is, who you went with, and why it left a strong impression.",
+    "openingHints": [
+      { "phrase": "What struck me most was...", "translation": "Điều gây ấn tượng mạnh nhất là...", "example": "What struck me most was the calm atmosphere." },
+      { "phrase": "It gave me a fresh perspective on...", "translation": "Nó cho tôi góc nhìn mới về...", "example": "It gave me a fresh perspective on slow living." }
+    ],
+    "openingQuickReplies": [
+      "I'd love to talk about Hoi An. What struck me most was how peacefully the lantern-lit streets felt at dusk.",
+      "One place that inspired me was Da Lat because there have very cool pine forests and quiet cafes.",
+      "Last winter I visited Kyoto with my sister, and it gave me a fresh perspective on architecture and craft."
+    ],
+    "silenceFallback": "Take a quiet breath — start with just the name of the place and when you visited.",
+    "wrapUpLine": "Thank you very much — that brings our Part 2 & 3 speaking practice to a close. Let's inspect your fluency and lexical metrics!",
+    "nodes": [
+      {
+        "id": "ie-1",
+        "keywords": ["hoi an", "kyoto", "lantern", "architecture", "peaceful", "winter"],
+        "reply": "Lovely descriptive phrasing! I can picture the scene clearly. You naturally anchored your story with sensory detail.",
+        "followUpQuestion": "Do you think you'd enjoy living there permanently, or is it better preserved as a place to visit?",
+        "hintChips": [
+          { "phrase": "There's a subtle trade-off", "translation": "Có một sự đánh đổi tinh tế", "example": "There's a subtle trade-off between charm and convenience." },
+          { "phrase": "In the long run", "translation": "Về lâu dài", "example": "In the long run, I'd miss the energy of a big city." }
+        ],
+        "quickReplies": [
+          "There's a subtle trade-off — I love visiting for a week, yet in the long run I need a bigger city's pace.",
+          "Honestly I'd love living there for a year while working remotely to recharge my creativity.",
+          "It's better as a retreat because too much growth could dilute what makes it unforgettable."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ie-3"
+      },
+      {
+        "id": "ie-2",
+        "keywords": ["there have", "da lat", "pine"],
+        "reply": "Da Lat is a wonderful example! Pine forests and morning mist create a completely different mood from coastal cities.",
+        "followUpQuestion": "What specific memory from that trip still stands out whenever you think about Da Lat?",
+        "hintChips": [
+          { "phrase": "It has stayed with me ever since", "translation": "Nó ở lại trong tâm trí tôi từ đó", "example": "That sunrise has stayed with me ever since." }
+        ],
+        "quickReplies": [
+          "Waking up at 5 a.m. to drink hot coffee above the clouds has stayed with me ever since.",
+          "Walking through the old train station with friends made me appreciate slower travel.",
+          "The cool air helped me reset mentally after a stressful semester of exams."
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "there have very cool pine forests",
+          "betterSay": "there are very cool pine forests",
+          "why": "Use 'there is / there are' (not 'there have') to state that something exists."
+        },
+        "nextNodeId": "ie-3"
+      },
+      {
+        "id": "ie-3",
+        "keywords": ["trade-off", "remotely", "sunrise", "clouds", "retreat", "reset", "dilute"],
+        "reply": "Moving into Part 3: why do you think modern travelers seek authentic local places rather than famous landmarks?",
+        "followUpQuestion": "Feel free to compare younger and older generations if you'd like.",
+        "hintChips": [
+          { "phrase": "Largely driven by...", "translation": "Chủ yếu do...", "example": "That shift is largely driven by social media fatigue." },
+          { "phrase": "Genuine human connection", "translation": "Kết nối con người chân thật", "example": "People crave genuine human connection when they travel." }
+        ],
+        "quickReplies": [
+          "It's largely driven by fatigue with crowded photos — younger travelers crave genuine human connection.",
+          "Older travelers often prefer structured comfort, while students love discovering hidden neighborhood spots.",
+          "When you talk to local artisans, a trip feels like learning instead of just ticking boxes."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ie-4"
+      },
+      {
+        "id": "ie-4",
+        "keywords": ["connection", "artisan", "fatigue", "crowded", "older", "comfort", "ticking"],
+        "reply": "Strong contrast and very natural idiomatic language! Let's look at one last question on the future of travel.",
+        "followUpQuestion": "How can cities protect historic neighborhoods while still benefiting from tourism revenue?",
+        "hintChips": [
+          { "phrase": "Strike a balance between...", "translation": "Cân bằng giữa...", "example": "Cities must strike a balance between access and preservation." },
+          { "phrase": "Sustainable tourism", "translation": "Du lịch bền vững", "example": "Sustainable tourism protects local identity." }
+        ],
+        "quickReplies": [
+          "Governments should strike a balance between visitor caps and funding local residents who maintain historic homes.",
+          "Promoting sustainable tourism during off-peak seasons spreads income without overwhelming the streets.",
+          "Education matters too — travelers treat neighborhoods gently when they understand the history."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "ie-5"
+      },
+      {
+        "id": "ie-5",
+        "keywords": ["balance", "sustainable", "cap", "season", "history", "identity"],
+        "reply": "You maintained excellent cohesion and avoided repetitive phrasing right through the final prompt.",
+        "followUpQuestion": "Do you have a closing thought before we score your session?",
+        "hintChips": [{ "phrase": "In short, travel broadens...", "translation": "Tóm lại, du lịch mở mang...", "example": "In short, mindful travel benefits both sides." }],
+        "quickReplies": [
+          "In short, mindful travel lets cities stay true to themselves while still welcoming the world.",
+          "I feel more confident structuring Part 3 answers with examples now — thank you!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "ie-wrap"
+      },
+      { "id": "ie-6", "keywords": ["nature", "beach"], "reply": "Coastal scenery makes a vivid topic. Try layering in sounds and colors.", "followUpQuestion": "Who accompanied you on that trip?", "hintChips": [], "quickReplies": ["I went with my family during the summer break."], "difficultyAdjust": "HOLD", "nextNodeId": "ie-3" },
+      { "id": "ie-7", "keywords": ["family", "friend"], "reply": "Shared memories always elevate speaking answers.", "followUpQuestion": "What surprised you most about the place?", "hintChips": [], "quickReplies": ["How welcoming the locals were even late in the evening."], "difficultyAdjust": "HOLD", "nextNodeId": "ie-3" },
+      { "id": "ie-8", "keywords": ["economy", "money"], "reply": "Good economic lens — linking policy to local livelihoods boosts coherence.", "followUpQuestion": "Can technology help?", "hintChips": [], "quickReplies": ["Smart booking windows can reduce peak crowds."], "difficultyAdjust": "UP", "nextNodeId": "ie-5" },
+      { "id": "ie-9", "keywords": ["technology", "smart"], "reply": "Very crisp example.", "followUpQuestion": "Ready for your band estimate and report?", "hintChips": [], "quickReplies": ["Yes, thank you Dr. Bennett!"], "difficultyAdjust": "HOLD", "nextNodeId": "ie-wrap" },
+      { "id": "ie-10", "keywords": ["culture", "heritage"], "reply": "Heritage preservation is a classic Band 7+ theme.", "followUpQuestion": "How can schools teach it?", "hintChips": [], "quickReplies": ["Field visits help students value architecture firsthand."], "difficultyAdjust": "UP", "nextNodeId": "ie-5" }
+    ]
+  },
+  {
+    "id": "small-talk-party",
+    "slug": "small-talk-party",
+    "title": "Small Talk at a Party",
+    "description": "Break the ice, keep effortless conversation bouncing, and master warm follow-up questions with new friends.",
+    "difficulty": "B1",
+    "category": "CASUAL",
+    "estimatedMinutes": 5,
+    "systemPrompt": "You are Maya, a warm, witty UX designer mingling at a rooftop welcome party. Keep small talk breezy, playful, and genuinely curious.",
+    "persona": {
+      "name": "Maya",
+      "role": "Product Designer",
+      "avatarColor": "#FF8FA3",
+      "initials": "MY",
+      "voiceHint": "Karen",
+      "pitch": 1.08,
+      "rate": 1.0
+    },
+    "openingLine": "Hey! Great playlist tonight, right? I'm Maya — I just moved to the city last month. How do you know the host?",
+    "openingHints": [
+      { "phrase": "We go way back!", "translation": "Chúng tôi quen nhau lâu lắm rồi!", "example": "We go way back — we met in college." },
+      { "phrase": "What brings you here?", "translation": "Điều gì đưa bạn đến đây?", "example": "Welcome! What brings you to the city?" }
+    ],
+    "openingQuickReplies": [
+      "Hey Maya! I'm Minh. We worked together at a startup last year — welcome to the city!",
+      "I am know the host from university! How are you liking the neighborhood so far?",
+      "Totally agree about the playlist! I'm a friend of Linh's — where did you move from?"
+    ],
+    "silenceFallback": "Take your time — this rooftop view is distracting too! Grabbing a drink soon?",
+    "wrapUpLine": "It was so fun chatting with you, Minh! Let's swap contacts and grab coffee sometime this week!",
+    "nodes": [
+      {
+        "id": "st-1",
+        "keywords": ["startup", "university", "linh", "move", "neighborhood"],
+        "reply": "Oh awesome! I moved from Austin for a design role, and I'm still hunting for the best local noodles.",
+        "followUpQuestion": "Hit me with your #1 food spot around here!",
+        "hintChips": [
+          { "phrase": "You have to check out...", "translation": "Bạn nhất định phải thử...", "example": "You have to check out the pho spot on 4th." },
+          { "phrase": "It's a hidden gem", "translation": "Đó là một quán ngon ít người biết", "example": "It's a hidden gem behind the bookshop." }
+        ],
+        "quickReplies": [
+          "You have to check out a tiny hidden gem near the river — their broth is unbelievable.",
+          "Honestly the street tacos on Fridays are amazing, especially after work.",
+          "If you like spicy food, there's a family-run ramen bar right around the corner."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "st-3"
+      },
+      {
+        "id": "st-2",
+        "keywords": ["i am know"],
+        "reply": "Small world! College friendships are always the best ones to keep alive.",
+        "followUpQuestion": "What do you usually do to unwind on weekends?",
+        "hintChips": [{ "phrase": "I'm really into...", "translation": "Tôi rất thích...", "example": "I'm really into weekend cycling." }],
+        "quickReplies": [
+          "I'm really into morning runs by the lake and trying out indie coffee shops.",
+          "Usually I binge a good sci-fi show or cook dinner with friends.",
+          "I love taking film photos around quiet neighborhoods."
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "I am know the host",
+          "betterSay": "I know the host",
+          "why": "'Know' is a stative verb — pair it straight with the subject without 'am'."
+        },
+        "nextNodeId": "st-3"
+      },
+      {
+        "id": "st-3",
+        "keywords": ["gem", "broth", "tacos", "ramen", "runs", "coffee", "sci-fi", "photos"],
+        "reply": "Ooh, I'm immediately adding that to my notes app! Speaking of weekends, any trips planned soon?",
+        "followUpQuestion": "Beach, mountains, or staying local to recharge?",
+        "hintChips": [
+          { "phrase": "I'm overdue for a break", "translation": "Tôi cần nghỉ ngơi lắm rồi", "example": "I'm overdue for a mountain trip." },
+          { "phrase": "Recharge my batteries", "translation": "Nạp lại năng lượng", "example": "A quiet weekend helps me recharge my batteries." }
+        ],
+        "quickReplies": [
+          "I'm overdue for a break — thinking about hiking in the mountains next month!",
+          "Staying local to recharge my batteries and finish a book I started in spring.",
+          "Maybe a quick coastal train trip with a couple of friends!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "st-4"
+      },
+      {
+        "id": "st-4",
+        "keywords": ["hiking", "mountain", "book", "coastal", "train", "recharge"],
+        "reply": "Love that! By the way, I'm trying to pick up a new creative hobby this year outside of screens.",
+        "followUpQuestion": "If you had one free Sunday every week, what hobby would you learn?",
+        "hintChips": [{ "phrase": "I'd love to get into...", "translation": "Tôi muốn thử...", "example": "I'd love to get into pottery." }],
+        "quickReplies": [
+          "I'd love to get into pottery or woodworking — something tactile away from laptops!",
+          "Probably acoustic guitar so I can play songs around campfires.",
+          "I've always wanted to try baking sourdough bread from scratch."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "st-5"
+      },
+      {
+        "id": "st-5",
+        "keywords": ["pottery", "guitar", "baking", "sourdough", "woodworking"],
+        "reply": "We should seriously organize a Sunday pottery crew — I'd be first to sign up!",
+        "followUpQuestion": "Before I grab another lemonade, want to trade Instagrams or head out to the balcony view?",
+        "hintChips": [{ "phrase": "Count me in!", "translation": "Cho tôi tham gia với!", "example": "Count me in — that sounds awesome!" }],
+        "quickReplies": [
+          "Count me in! Great meeting you, Maya — enjoy the rest of the party!",
+          "Let's definitely stay in touch and try that ramen spot soon!"
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "st-wrap"
+      },
+      { "id": "st-6", "keywords": ["music", "playlist"], "reply": "Whoever curated this indie funk playlist deserves a medal.", "followUpQuestion": "Do you go to live concerts much?", "hintChips": [], "quickReplies": ["Whenever I can catch a small venue show!"], "difficultyAdjust": "HOLD", "nextNodeId": "st-3" },
+      { "id": "st-7", "keywords": ["concert", "show"], "reply": "Small venues have the best energy by far.", "followUpQuestion": "Any favorite artist right now?", "hintChips": [], "quickReplies": ["Lots of chill city-pop and lo-fi bands."], "difficultyAdjust": "HOLD", "nextNodeId": "st-4" },
+      { "id": "st-8", "keywords": ["work", "designer"], "reply": "I design onboarding flows for a travel startup — lots of fun puzzles.", "followUpQuestion": "What keeps you busy during the week?", "hintChips": [], "quickReplies": ["Building software tools and learning English every evening!"], "difficultyAdjust": "HOLD", "nextNodeId": "st-4" },
+      { "id": "st-9", "keywords": ["drink", "lemonade"], "reply": "Grabbing the sparkling citrus one — super refreshing!", "followUpQuestion": "Want to check out the terrace lights?", "hintChips": [], "quickReplies": ["Yes, count me in!"], "difficultyAdjust": "HOLD", "nextNodeId": "st-wrap" },
+      { "id": "st-10", "keywords": ["bye", "fun"], "reply": "Totally made my night meeting you!", "followUpQuestion": "Text me when you try that noodle spot!", "hintChips": [], "quickReplies": ["Will do — see you soon, Maya!"], "difficultyAdjust": "HOLD", "nextNodeId": "st-wrap" }
+    ]
+  },
+  {
+    "id": "salary-negotiation",
+    "slug": "salary-negotiation",
+    "title": "Salary Negotiation",
+    "description": "Advocate for your market value calmly, handle pushback gracefully, and negotiate total compensation like a pro.",
+    "difficulty": "C1",
+    "category": "BUSINESS",
+    "estimatedMinutes": 6,
+    "systemPrompt": "You are Elena, a respectful, sharp VP of People discussing a senior offer. Give realistic pushback and reward calm, value-anchored counteroffers.",
+    "persona": {
+      "name": "Elena",
+      "role": "VP of People",
+      "avatarColor": "#4F46E5",
+      "initials": "EL",
+      "voiceHint": "Samantha",
+      "pitch": 0.92,
+      "rate": 0.96
+    },
+    "openingLine": "We're thrilled to offer you the role, Minh! Our initial package is $92,000 base plus standard equity. How does that feel as a starting point?",
+    "openingHints": [
+      { "phrase": "I'm genuinely excited about the role", "translation": "Tôi thật sự hào hứng với vị trí này", "example": "I'm genuinely excited about the role and team." },
+      { "phrase": "Based on my market research...", "translation": "Dựa trên nghiên cứu thị trường...", "example": "Based on my market research, similar roles range higher." }
+    ],
+    "openingQuickReplies": [
+      "Thank you, Elena — I'm genuinely excited about the role. Based on my research, I was hoping to explore something closer to $105,000.",
+      "I am very happy, maybe can you increase the salary a little bit?",
+      "I appreciate the offer! Before settling on base, could we look at the full package including learning budget and equity?"
+    ],
+    "silenceFallback": "Take your time — compensation conversations matter, and we want this to feel fair on both sides.",
+    "wrapUpLine": "You negotiated with real poise and data, Minh. I'll send the updated draft offer over for review — great session!",
+    "nodes": [
+      {
+        "id": "sn-1",
+        "keywords": ["105", "research", "explore", "full package", "equity"],
+        "reply": "I appreciate how thoughtfully you framed that. At $105k, that sits near the top of our current band for this level.",
+        "followUpQuestion": "Help me take this back to our CFO — what specific impact makes you confident you'll outperform right away?",
+        "hintChips": [
+          { "phrase": "In my last role, I delivered...", "translation": "Ở vị trí trước, tôi đã mang lại...", "example": "In my last role, I delivered a 40% latency drop." },
+          { "phrase": "Bridge the gap", "translation": "Thu hẹp khoảng cách", "example": "Could we bridge the gap with equity or a sign-on bonus?" }
+        ],
+        "quickReplies": [
+          "In my last role I shipped features that boosted activation by 22%, so I can drive revenue impact inside quarter one.",
+          "If $105k base is tight, could we bridge the gap with a sign-on bonus or an extra equity grant?",
+          "I bring both frontend and real-time voice experience, which means zero ramp-up time on your top priority."
+        ],
+        "difficultyAdjust": "UP",
+        "nextNodeId": "sn-3"
+      },
+      {
+        "id": "sn-2",
+        "keywords": ["increase", "little bit", "maybe can you"],
+        "reply": "I'm open to discussing flexibility! When we revisit numbers, specific ranges and value anchors help me advocate for you.",
+        "followUpQuestion": "What exact base figure or benefit would make this an easy yes for you?",
+        "hintChips": [
+          { "phrase": "I'd feel comfortable closer to...", "translation": "Tôi thấy phù hợp ở mức gần...", "example": "I'd feel comfortable closer to $102,000." }
+        ],
+        "quickReplies": [
+          "Based on market benchmarks and my real-time project experience, I'd feel comfortable closer to $102,000.",
+          "If base stays at $92k, an annual $3k learning budget plus extra equity would make it an easy yes.",
+          "Could we revisit the compensation band after a 6-month performance review?"
+        ],
+        "difficultyAdjust": "HOLD",
+        "correction": {
+          "userSaid": "maybe can you increase the salary",
+          "betterSay": "would there be flexibility on the base salary?",
+          "why": "Softening with 'would there be flexibility' sounds confident and collaborative in executive negotiations."
+        },
+        "nextNodeId": "sn-3"
+      },
+      {
+        "id": "sn-3",
+        "keywords": ["bridge", "bonus", "equity", "22%", "ramp-up", "102", "benchmark", "review"],
+        "reply": "That's a strong case. Let's say I can push base to $99,000 and add a $5,000 sign-on bonus to bridge the gap.",
+        "followUpQuestion": "We can also guarantee a compensation checkpoint at six months. How does that sound?",
+        "hintChips": [
+          { "phrase": "That feels very constructive", "translation": "Điều đó rất tích cực", "example": "That feels very constructive — thank you." },
+          { "phrase": "In writing", "translation": "Bằng văn bản", "example": "Could we put the six-month checkpoint in writing?" }
+        ],
+        "quickReplies": [
+          "That feels very constructive! If we can put the six-month checkpoint in writing, I'm ready to sign.",
+          "Thank you for meeting me partway — could we also confirm remote-work flexibility two days a week?",
+          "I really appreciate your flexibility, Elena. Let me review the written offer tonight and confirm tomorrow morning."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "sn-4"
+      },
+      {
+        "id": "sn-4",
+        "keywords": ["writing", "remote", "tonight", "sign", "partway", "morning"],
+        "reply": "Absolutely — I'll include both the six-month review milestones and hybrid flexibility clearly in your offer letter.",
+        "followUpQuestion": "Is there anything else on benefits or start date you want to clarify before we wrap up?",
+        "hintChips": [{ "phrase": "Nothing else — excited to join!", "translation": "Không còn gì — rất háo hức!", "example": "Nothing else, I'm excited to join next month!" }],
+        "quickReplies": [
+          "Nothing else — thank you for such a transparent conversation! I'm excited to get started.",
+          "If possible, starting three weeks from Monday would let me wrap up cleanly at my current job."
+        ],
+        "difficultyAdjust": "HOLD",
+        "nextNodeId": "sn-wrap"
+      },
+      { "id": "sn-5", "keywords": ["learning", "budget"], "reply": "We happily include $2,500 per year for courses and conferences.", "followUpQuestion": "What about the base number?", "hintChips": [], "quickReplies": ["$99,000 base with the learning budget works really well for me."], "difficultyAdjust": "HOLD", "nextNodeId": "sn-3" },
+      { "id": "sn-6", "keywords": ["vacation", "pto"], "reply": "You start with 20 paid days off plus winter shutdown.", "followUpQuestion": "Ready to talk start date?", "hintChips": [], "quickReplies": ["Three weeks from Monday works nicely!"], "difficultyAdjust": "HOLD", "nextNodeId": "sn-4" },
+      { "id": "sn-7", "keywords": ["counter", "other offer"], "reply": "We respect competing offers and want to keep things competitive without rushing you.", "followUpQuestion": "When do you need to decide by?", "hintChips": [], "quickReplies": ["I'd love to finalize by Friday so I can commit fully here."], "difficultyAdjust": "UP", "nextNodeId": "sn-3" },
+      { "id": "sn-8", "keywords": ["friday", "commit"], "reply": "Friday works nicely. We'll draft updated terms today.", "followUpQuestion": "Any final questions?", "hintChips": [], "quickReplies": ["Just looking forward to reviewing it in writing!"], "difficultyAdjust": "HOLD", "nextNodeId": "sn-wrap" },
+      { "id": "sn-9", "keywords": ["start", "monday"], "reply": "Three weeks from Monday gives you a great breather.", "followUpQuestion": "Ready to wrap?", "hintChips": [], "quickReplies": ["Yes, thank you Elena!"], "difficultyAdjust": "HOLD", "nextNodeId": "sn-wrap" },
+      { "id": "sn-10", "keywords": ["thanks", "great"], "reply": "It's been a pleasure advocating for a fair package with you.", "followUpQuestion": "See you on day one!", "hintChips": [], "quickReplies": ["Excited to join the team!"], "difficultyAdjust": "HOLD", "nextNodeId": "sn-wrap" }
+    ]
+  }
+]

@@ -1,0 +1,223 @@
+[
+  {
+    "id": "tech-ai",
+    "topic": "Tech & AI Coffee Chat",
+    "subtitle": "Talk voice apps, daily AI habits, and what builders should keep human.",
+    "levelRange": "B1–B2",
+    "imageUrl": "/src/assets/images/club_tech_coffee_1798486995401.jpg",
+    "hostPersona": "Aria",
+    "icebreaker": "Welcome to Tech & AI! Quick icebreaker: what's one everyday task you'd gladly hand off to AI — and one you'd NEVER hand off?",
+    "lightningPrompt": "60-second Lightning Round! Describe your dream AI study buddy in just two sentences — no fillers allowed!",
+    "participants": [
+      {
+        "id": "p-linh",
+        "name": "Linh",
+        "flag": "🇻🇳",
+        "city": "Hanoi",
+        "level": "B2",
+        "bio": "CS student, loves K-pop and side projects",
+        "avatarColor": "#FF6B6B",
+        "personaVoice": "Samantha",
+        "pitch": 1.08,
+        "rate": 1.0,
+        "lines": [
+          "I'd gladly let AI summarize long meeting notes, yet I'd never let it write thank-you cards to my best friends!",
+          "Ooh, 'breathtaking' is a fun word — honestly the speed of real-time translation feels pretty breathtaking compared to five years ago.",
+          "My dream study buddy would quiz me while I walk to class and celebrate tiny streaks!"
+        ]
+      },
+      {
+        "id": "p-mateo",
+        "name": "Mateo",
+        "flag": "🇲🇽",
+        "city": "Guadalajara",
+        "level": "B1",
+        "bio": "Product analyst & espresso nerd",
+        "avatarColor": "#2EC4B6",
+        "personaVoice": "Alex",
+        "pitch": 0.94,
+        "rate": 0.96,
+        "lines": [
+          "For me, AI can organize my calendar all day! I still want to cook dinner myself because chopping veggies relaxes me.",
+          "Good point, Linh — sometimes technology moves fast, yet human feedback stays the part that gives us courage.",
+          "Mine would speak slowly when I'm tired and push me harder on Fridays!"
+        ]
+      },
+      {
+        "id": "p-yuki",
+        "name": "Yuki",
+        "flag": "🇯🇵",
+        "city": "Osaka",
+        "level": "B2",
+        "bio": "UI designer & indie game fan",
+        "avatarColor": "#8B7CF6",
+        "personaVoice": "Victoria",
+        "pitch": 1.12,
+        "rate": 0.98,
+        "lines": [
+          "I'd automate boring expense spreadsheets forever! Creative brainstorming is the one thing I want to keep messy and human.",
+          "I think 'game-changer' fits real-time pronunciation coaching — you fix a sound before it turns into a habit."
+        ]
+      },
+      {
+        "id": "p-tomas",
+        "name": "Tomas",
+        "flag": "🇵🇱",
+        "city": "Krakow",
+        "level": "B2",
+        "bio": "Backend dev learning confident small talk",
+        "avatarColor": "#FFD166",
+        "personaVoice": "Daniel",
+        "pitch": 0.9,
+        "rate": 0.97,
+        "lines": [
+          "I'm still thinking — maybe sorting screenshots on my phone? I hate digging through three thousand photos!",
+          "Thanks for nudging me, Aria! One human moment I'll keep is coffee chats with teammates after a launch."
+        ]
+      }
+    ],
+    "powerCards": [
+      { "word": "game-changer", "meaning": "something that transforms how things are done", "example": "Live feedback is a real game-changer for shy speakers." },
+      { "word": "breathtaking", "meaning": "astonishing or awe-inspiring", "example": "The jump in voice latency feels breathtaking." },
+      { "word": "keep it human", "meaning": "preserve warmth, empathy, and personal touch", "example": "Even with smart tools, great teams keep it human." }
+    ],
+    "kudosTemplates": [
+      "Huge kudos to everyone — clear pacing, brave ideas, and brilliant use of Power Cards!",
+      "Minh stayed super engaged during the Lightning Round and jumped straight into the conversation!"
+    ]
+  },
+  {
+    "id": "travel-stories",
+    "topic": "Travel Stories Lounge",
+    "subtitle": "Swap unforgettable detours, favorite street foods, and dream itineraries.",
+    "levelRange": "A2–B1",
+    "imageUrl": "/src/assets/images/club_travel_stories_1798486996058.jpg",
+    "hostPersona": "Aria",
+    "icebreaker": "Welcome aboard, travelers! Tell us about the most memorable meal you ever had on a trip — bonus points for a funny detour!",
+    "lightningPrompt": "60-second Lightning Round! Pitch your hometown to a first-time visitor in 20 seconds!",
+    "participants": [
+      {
+        "id": "p-hana",
+        "name": "Hana",
+        "flag": "🇰🇷",
+        "city": "Busan",
+        "level": "B1",
+        "bio": "Loves night markets and film cameras",
+        "avatarColor": "#FF8FA3",
+        "personaVoice": "Samantha",
+        "pitch": 1.06,
+        "rate": 0.96,
+        "lines": [
+          "I once got lost in Lisbon and accidentally found a tiny bakery selling warm custard tarts right out of the oven!",
+          "Come to Busan for seaside cafes and spicy rice cakes right after sunset!"
+        ]
+      },
+      {
+        "id": "p-diego",
+        "name": "Diego",
+        "flag": "🇨🇴",
+        "city": "Medellín",
+        "level": "A2",
+        "bio": "Backpacker & soccer fanatic",
+        "avatarColor": "#2EC4B6",
+        "personaVoice": "Alex",
+        "pitch": 0.95,
+        "rate": 0.94,
+        "lines": [
+          "My favorite food was street noodles in Bangkok at midnight after our bus arrived four hours late!",
+          "I think 'unforgettable' is the exact word for trying local food with strangers."
+        ]
+      },
+      {
+        "id": "p-chloe",
+        "name": "Chloe",
+        "flag": "🇫🇷",
+        "city": "Lyon",
+        "level": "B2",
+        "bio": "Architect sketching train stations",
+        "avatarColor": "#8B7CF6",
+        "personaVoice": "Karen",
+        "pitch": 1.04,
+        "rate": 0.99,
+        "lines": [
+          "We missed the last ferry in Greece and ended up eating grilled fish with a fisherman's family — pure magic!",
+          "Don't miss the sunrise train through the mountains if you ever visit!"
+        ]
+      }
+    ],
+    "powerCards": [
+      { "word": "unforgettable", "meaning": "impossible to forget; deeply memorable", "example": "That rainy street-food dinner was unforgettable." },
+      { "word": "off the beaten path", "meaning": "away from tourist crowds", "example": "We love exploring towns off the beaten path." }
+    ],
+    "kudosTemplates": [
+      "What a vibrant round of stories — you can almost taste the street food from here!"
+    ]
+  },
+  {
+    "id": "debate-night",
+    "topic": "Debate Night Studio",
+    "subtitle": "Sharpen persuasive arguments, crisp rebuttals, and calm executive delivery.",
+    "levelRange": "C1+",
+    "imageUrl": "/src/assets/images/club_debate_night_1798486996080.jpg",
+    "hostPersona": "Aria",
+    "icebreaker": "Tonight's motion: 'Should universities replace timed written exams with live oral discussions?' Pick a side and defend it in 20 seconds!",
+    "lightningPrompt": "60-second Lightning Round! Give ONE strong counterargument to your OWN opinion!",
+    "participants": [
+      {
+        "id": "p-arjun",
+        "name": "Arjun",
+        "flag": "🇮🇳",
+        "city": "Bengaluru",
+        "level": "C1",
+        "bio": "Policy researcher & debate captain",
+        "avatarColor": "#8B7CF6",
+        "personaVoice": "Daniel",
+        "pitch": 0.92,
+        "rate": 1.02,
+        "lines": [
+          "I'm for oral discussions! Real workplaces evaluate how clearly you think out loud, not how fast you memorize slides.",
+          "To play devil's advocate against myself, oral exams can accidentally penalize introverted thinkers unless structured carefully."
+        ]
+      },
+      {
+        "id": "p-sofia",
+        "name": "Sofia",
+        "flag": "🇪🇸",
+        "city": "Madrid",
+        "level": "C1",
+        "bio": "Startup counsel & podcast host",
+        "avatarColor": "#FF6B6B",
+        "personaVoice": "Victoria",
+        "pitch": 1.02,
+        "rate": 1.0,
+        "lines": [
+          "I'd argue for a hybrid model — written briefs test precision, while oral panels test real-time reasoning.",
+          "Grading fairness matters hugely, so pairing blind rubrics with live Q&A strikes the sharpest balance."
+        ]
+      },
+      {
+        "id": "p-kenji",
+        "name": "Kenji",
+        "flag": "🇯🇵",
+        "city": "Tokyo",
+        "level": "B2",
+        "bio": "Grad student practicing persuasive tone",
+        "avatarColor": "#FFD166",
+        "personaVoice": "Alex",
+        "pitch": 0.94,
+        "rate": 0.97,
+        "lines": [
+          "Written exams still help non-native speakers organize grammar cleanly before speaking under pressure.",
+          "That's why practice spaces like EchoRoom help bridge the gap before high-stakes oral defenses."
+        ]
+      }
+    ],
+    "powerCards": [
+      { "word": "devil's advocate", "meaning": "arguing the opposite view to test an idea", "example": "Let me play devil's advocate for a moment." },
+      { "word": "compelling case", "meaning": "a persuasive, evidence-backed argument", "example": "Sofia made a compelling case for hybrid grading." }
+    ],
+    "kudosTemplates": [
+      "Razor-sharp rebuttals and generous listening all around — pure C1 energy!"
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "clean": {
+    "text": "I led our mobile redesign project last quarter and cut load times in half for twelve thousand active students. By prioritizing analytics first, our team reached a clear compromise and shipped smoothly ahead of schedule.",
+    "durationSec": 18,
+    "pauseCount": 1,
+    "longestPauseSec": 1.6
+  },
+  "fillerHeavy": {
+    "text": "Um I uh basically like worked on you know a small tool and uh à kiểu actually um it was like kinda hard you know basically.",
+    "durationSec": 14,
+    "pauseCount": 2,
+    "longestPauseSec": 2.1
+  },
+  "pauseHeavy": {
+    "text": "I think... maybe... teamwork matters... when deadlines get tight.",
+    "durationSec": 19,
+    "pauseCount": 5,
+    "longestPauseSec": 4.2
+  },
+  "fastC2": {
+    "text": "What genuinely differentiates resilient engineering teams is how constructively they navigate ambiguity under tight deadlines while continuously protecting customer trust and architectural simplicity across distributed releases.",
+    "durationSec": 12,
+    "pauseCount": 0,
+    "longestPauseSec": 0.8
+  }
+}

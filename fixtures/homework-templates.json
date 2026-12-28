@@ -1,0 +1,52 @@
+[
+  {
+    "title": "Shadowing: Crisp STAR Story",
+    "type": "SHADOWING",
+    "description": "Listen to the model pacing and echo every stress peak without rushing final consonants.",
+    "content": {
+      "prompt": "Shadow this 20-second answer out loud twice, matching rhythm and pauses.",
+      "durationSec": 45,
+      "targetPhrases": [
+        "I led the rollout of our mobile redesign.",
+        "We prioritized based on real user impact.",
+        "As a result, load times dropped in half."
+      ]
+    }
+  },
+  {
+    "title": "Filler Fast: 60s Clean Talk",
+    "type": "FILLER_FAST",
+    "description": "Speak continuously for one minute about your favorite weekend hobby with zero 'um', 'uh', or 'like'.",
+    "content": {
+      "prompt": "Replace every urge to say 'um' with a calm half-second silent breath.",
+      "durationSec": 60,
+      "targetPhrases": [
+        "Pause silently instead of filling space",
+        "Anchor each idea with First, Second, Finally"
+      ]
+    }
+  },
+  {
+    "title": "Minimal Pairs: /θ/ vs /s/ & /ɪ/ vs /iː/",
+    "type": "MINIMAL_PAIRS",
+    "description": "Drill three quick Vietnamese-learner sound pairs until both words feel effortless.",
+    "content": {
+      "prompt": "Tap each pair, listen closely, then repeat both words back-to-back three times.",
+      "pairs": [
+        { "wordA": "think", "ipaA": "/θɪŋk/", "wordB": "sink", "ipaB": "/sɪŋk/", "tip": "Tongue tip between teeth for 'think'." },
+        { "wordA": "ship", "ipaA": "/ʃɪp/", "wordB": "sheep", "ipaB": "/ʃiːp/", "tip": "Smile and hold 'sheep' twice as long." },
+        { "wordA": "right", "ipaA": "/raɪt/", "wordB": "light", "ipaB": "/laɪt/", "tip": "Float tongue for 'right'; tap ridge for 'light'." }
+      ]
+    }
+  },
+  {
+    "title": "Retell: Five-Sentence Summary",
+    "type": "RETELL",
+    "description": "Summarize today's conversation in five tight, confident sentences without reading notes.",
+    "content": {
+      "prompt": "Cover: who you spoke with, your strongest point, the correction tip, and one goal for tomorrow.",
+      "durationSec": 60,
+      "targetPhrases": ["Overall, my biggest takeaway was...", "Next time, I'll swap in..."]
+    }
+  }
+]

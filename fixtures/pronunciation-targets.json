@@ -1,0 +1,170 @@
+[
+  {
+    "id": "pt-1",
+    "sentence": "I think three thousand students passed the test.",
+    "ipa": "/aɪ θɪŋk θriː ˈθaʊzənd ˈstuːdənts pɑːst ðə tɛst/",
+    "focusFamily": "Interdental /θ/ /ð/",
+    "difficulty": "B1",
+    "expectedPhonemes": [
+      { "symbol": "/θ/", "word": "think", "family": "Interdental /θ/ /ð/", "vietnameseHint": "Place tongue tip lightly between teeth (avoid 'th' like in Vietnamese 'thở' or 's').", "mouthType": "th", "guidance": "Let the tongue tip peek 2mm between upper and lower front teeth and blow soft, continuous air." },
+      { "symbol": "/θ/", "word": "three", "family": "Interdental /θ/ /ð/", "vietnameseHint": "Keep airflow smooth before gliding straight into /r/.", "mouthType": "th", "guidance": "Start with tongue between teeth, then pull it straight back without touching the roof for /r/." },
+      { "symbol": "/-st/", "word": "test", "family": "Final Consonants", "vietnameseHint": "Hold the ending /s/ hiss and finish with a crisp /t/ tap — don't drop it to 'tes'.", "mouthType": "final_stop", "guidance": "Press the tongue tip behind your upper front teeth to release a tiny, dry /t/ puff." }
+    ],
+    "minimalPair": { "wordA": "think", "ipaA": "/θɪŋk/", "wordB": "sink", "ipaB": "/sɪŋk/", "tip": "Tongue between teeth for 'think'; tongue behind teeth for 'sink'." },
+    "tipForVietnamese": "Vietnamese has no word-final /st/ cluster or interdental /θ/. Slow down on 'think', 'three', and 'test' and keep every ending consonant audible."
+  },
+  {
+    "id": "pt-2",
+    "sentence": "Please leave the green ship near the deep sheep farm.",
+    "ipa": "/pliːz liːv ðə ɡriːn ʃɪp nɪə ðə diːp ʃiːp fɑːm/",
+    "focusFamily": "Vowel Length",
+    "difficulty": "A2",
+    "expectedPhonemes": [
+      { "symbol": "/ɪ/", "word": "ship", "family": "Vowel Length", "vietnameseHint": "Short, relaxed vowel — lips neutral, almost midway between 'i' and 'ê'.", "mouthType": "vowel_short", "guidance": "Relax your jaw slightly and keep the sound quick and crisp." },
+      { "symbol": "/iː/", "word": "sheep", "family": "Vowel Length", "vietnameseHint": "Long, bright 'ee' — stretch it twice as long as 'ship'.", "mouthType": "vowel_long", "guidance": "Pull the corners of your mouth slightly back into a light smile and hold the pitch." },
+      { "symbol": "/-v/", "word": "leave", "family": "Final Consonants", "vietnameseHint": "Vibrate your vocal cords as upper teeth gently graze your bottom lip.", "mouthType": "final_stop", "guidance": "Hold the gentle lip buzz for a beat at the end of 'leave'." }
+    ],
+    "minimalPair": { "wordA": "ship", "ipaA": "/ʃɪp/", "wordB": "sheep", "ipaB": "/ʃiːp/", "tip": "Keep 'ship' short and relaxed; smile and stretch 'sheep'." },
+    "tipForVietnamese": "Distinguishing short /ɪ/ vs long /iː/ prevents classic mix-ups like 'live/leave' and 'ship/sheep'."
+  },
+  {
+    "id": "pt-3",
+    "sentence": "Really bright lights lined the long rural road.",
+    "ipa": "/ˈrɪəli braɪt laɪts laɪnd ðə lɒŋ ˈrʊərəl rəʊd/",
+    "focusFamily": "Liquids /r/ /l/",
+    "difficulty": "B2",
+    "expectedPhonemes": [
+      { "symbol": "/r/", "word": "really", "family": "Liquids /r/ /l/", "vietnameseHint": "Round your lips slightly and curl the tongue back — never tap the roof.", "mouthType": "r_vs_l", "guidance": "Float the tongue tip in the middle of the mouth without touching anything." },
+      { "symbol": "/l/", "word": "lights", "family": "Liquids /r/ /l/", "vietnameseHint": "Press the tongue tip firmly behind the top front teeth like Vietnamese 'l'.", "mouthType": "r_vs_l", "guidance": "Anchor the tongue tip firmly against the alveolar ridge behind upper teeth." },
+      { "symbol": "/r/", "word": "road", "family": "Liquids /r/ /l/", "vietnameseHint": "Push lips gently forward like starting a soft 'w'.", "mouthType": "r_vs_l", "guidance": "Keep lips softly rounded as you glide into the /oʊ/ vowel." }
+    ],
+    "minimalPair": { "wordA": "right", "ipaA": "/raɪt/", "wordB": "light", "ipaB": "/laɪt/", "tip": "Tongue floats for 'right'; tongue taps the ridge for 'light'." },
+    "tipForVietnamese": "Northern learners sometimes mix /l/ and /r/ or /n/. Exaggerate lip rounding on /r/ and crisp tongue contact on /l/."
+  },
+  {
+    "id": "pt-4",
+    "sentence": "First, we checked five fast flights past midnight.",
+    "ipa": "/fɜːst wiː tʃɛkt faɪv fɑːst flaɪts pɑːst ˈmɪdnaɪt/",
+    "focusFamily": "Final Consonants",
+    "difficulty": "B1",
+    "expectedPhonemes": [
+      { "symbol": "/-st/", "word": "first", "family": "Final Consonants", "vietnameseHint": "Finish with clear 's-t', never shorten to 'fir'.", "mouthType": "final_stop", "guidance": "Slide from the hiss into a crisp tongue tap behind upper teeth." },
+      { "symbol": "/-kt/", "word": "checked", "family": "Final Consonants", "vietnameseHint": "Pronounce '-ed' as a dry /t/ right after /k/.", "mouthType": "final_stop", "guidance": "Back of tongue releases /k/, immediately followed by tip release /t/." },
+      { "symbol": "/-ts/", "word": "flights", "family": "Final Consonants", "vietnameseHint": "Tap /t/ then release a clean plural /s/.", "mouthType": "final_stop", "guidance": "Do not skip the plural 's' at the end of 'flights'." }
+    ],
+    "minimalPair": { "wordA": "fast", "ipaA": "/fɑːst/", "wordB": "fat", "ipaB": "/fæt/", "tip": "Keep the smooth /s/ hiss right before the ending /t/." },
+    "tipForVietnamese": "Vietnamese syllables never end with consonant clusters. Give yourself an extra 100ms per ending cluster."
+  },
+  {
+    "id": "pt-5",
+    "sentence": "This Thursday my brother breathes deeply together with them.",
+    "ipa": "/ðɪs ˈθɜːzdeɪ maɪ ˈbrʌðə briːðz ˈdiːpli təˈɡɛðə wɪð ðɛm/",
+    "focusFamily": "Interdental /θ/ /ð/",
+    "difficulty": "B2",
+    "expectedPhonemes": [
+      { "symbol": "/ð/", "word": "this", "family": "Interdental /θ/ /ð/", "vietnameseHint": "Voiced 'th' — feel a gentle buzz in your throat, unlike Vietnamese 'd'.", "mouthType": "th", "guidance": "Rest tongue tip lightly between teeth and hum while air slides out." },
+      { "symbol": "/θ/", "word": "Thursday", "family": "Interdental /θ/ /ð/", "vietnameseHint": "Voiceless 'th' — pure breath, zero throat vibration.", "mouthType": "th", "guidance": "Keep vocal cords still and let air whisper around the tongue." },
+      { "symbol": "/ð/", "word": "brother", "family": "Interdental /θ/ /ð/", "vietnameseHint": "Keep the middle /ð/ soft and vibrating.", "mouthType": "th", "guidance": "Tap lightly between teeth and flow smoothly into the final vowel." }
+    ],
+    "minimalPair": { "wordA": "they", "ipaA": "/ðeɪ/", "wordB": "day", "ipaB": "/deɪ/", "tip": "Continuous buzzing air for 'they'; clean stopped tap for 'day'." },
+    "tipForVietnamese": "Voiced /ð/ is softer than /d/. Touch your throat to confirm vibration on 'this', 'brother', and 'together'."
+  },
+  {
+    "id": "pt-6",
+    "sentence": "She develops creative products for growing global teams.",
+    "ipa": "/ʃiː dɪˈvɛləps kriˈeɪtɪv ˈprɒdʌkts fɔː ˈɡrəʊɪŋ ˈɡləʊbəl tiːmz/",
+    "focusFamily": "Word Stress",
+    "difficulty": "B2",
+    "expectedPhonemes": [
+      { "symbol": "/ˈvɛ/", "word": "develops", "family": "Word Stress", "vietnameseHint": "Stress syllable TWO: de-VEL-ops (not DE-ve-lops).", "mouthType": "stress", "guidance": "Lift pitch and volume slightly on 'VEL' while shrinking 'de-' and '-ops'." },
+      { "symbol": "/ˈprɒ/", "word": "products", "family": "Word Stress", "vietnameseHint": "Stress syllable ONE: PROD-ucts.", "mouthType": "stress", "guidance": "Hit 'PROD' clearly and reduce the second syllable." },
+      { "symbol": "/-mz/", "word": "teams", "family": "Final Consonants", "vietnameseHint": "Close lips for /m/ then let a soft /z/ hum out.", "mouthType": "final_stop", "guidance": "Don't drop the plural buzz on 'teams'." }
+    ],
+    "minimalPair": { "wordA": "record (n)", "ipaA": "/ˈrɛkɔːd/", "wordB": "record (v)", "ipaB": "/rɪˈkɔːd/", "tip": "Nouns love first-syllable stress; verbs often shift stress right." },
+    "tipForVietnamese": "English is stress-timed, not syllable-timed. Let unstressed syllables relax and shrink so key syllables pop."
+  },
+  {
+    "id": "pt-7",
+    "sentence": "Are you ready to share your brilliant idea tomorrow?",
+    "ipa": "/ɑː juː ˈrɛdi tə ʃɛə jɔː ˈbrɪljənt aɪˈdɪə təˈmɒrəʊ/",
+    "focusFamily": "Intonation",
+    "difficulty": "B1",
+    "expectedPhonemes": [
+      { "symbol": "↗", "word": "tomorrow?", "family": "Intonation", "vietnameseHint": "Lift pitch cleanly upward at the end of yes/no questions.", "mouthType": "stress", "guidance": "Let your pitch climb naturally on the final stressed syllable '-mor-' into '-row'." },
+      { "symbol": "/r/", "word": "brilliant", "family": "Liquids /r/ /l/", "vietnameseHint": "Keep /r/ curled smoothly after /b/ without adding an extra vowel.", "mouthType": "r_vs_l", "guidance": "Blend 'b-r' in one smooth breath." },
+      { "symbol": "/aɪˈdɪə/", "word": "idea", "family": "Word Stress", "vietnameseHint": "Stress goes on 'DE': i-DE-a.", "mouthType": "stress", "guidance": "Peak your voice cleanly on the middle syllable." }
+    ],
+    "minimalPair": { "wordA": "ready?", "ipaA": "/ˈrɛdi↗/", "wordB": "ready.", "ipaB": "/ˈrɛdi↘/", "tip": "Rising curve asks; falling curve states confidently." },
+    "tipForVietnamese": "Because Vietnamese uses lexical tones, English sentence melody can accidentally sound flat. Exaggerate question rises!"
+  },
+  {
+    "id": "pt-8",
+    "sentence": "Don't forget to pull the full blue suitcase gently.",
+    "ipa": "/dəʊnt fəˈɡɛt tə pʊl ðə fʊl bluː ˈsuːtkeɪs ˈdʒɛntli/",
+    "focusFamily": "Vowel Length",
+    "difficulty": "A2",
+    "expectedPhonemes": [
+      { "symbol": "/ʊ/", "word": "pull", "family": "Vowel Length", "vietnameseHint": "Short relaxed lip rounding — shorter than 'pool'.", "mouthType": "vowel_short", "guidance": "Keep lips lightly rounded and release quickly." },
+      { "symbol": "/uː/", "word": "blue", "family": "Vowel Length", "vietnameseHint": "Long rounded 'oo' — stretch it clearly.", "mouthType": "vowel_long", "guidance": "Push lips forward into a small circle and hold." },
+      { "symbol": "/-l/", "word": "full", "family": "Liquids /r/ /l/", "vietnameseHint": "Finish dark /l/ with tongue rising up — never say 'fun'.", "mouthType": "r_vs_l", "guidance": "Lift the tongue tip gently toward the roof at the end." }
+    ],
+    "minimalPair": { "wordA": "pull", "ipaA": "/pʊl/", "wordB": "pool", "ipaB": "/puːl/", "tip": "Quick relaxed 'pull'; rounded long 'pool'." },
+    "tipForVietnamese": "Watch the final /l/ in 'pull' and 'full' — keep the back of the tongue relaxed and avoid dropping the ending."
+  },
+  {
+    "id": "pt-9",
+    "sentence": "We actually launched six updates without major bugs.",
+    "ipa": "/wiː ˈæktʃʊəli lɔːntʃt sɪks ˈʌpdeɪts wɪˈðaʊt ˈmeɪdʒə bʌɡz/",
+    "focusFamily": "Final Consonants",
+    "difficulty": "B2",
+    "expectedPhonemes": [
+      { "symbol": "/-ks/", "word": "six", "family": "Final Consonants", "vietnameseHint": "Make sure both /k/ and /s/ snap clearly.", "mouthType": "final_stop", "guidance": "Finish with a bright, crisp hiss." },
+      { "symbol": "/-gz/", "word": "bugs", "family": "Final Consonants", "vietnameseHint": "Keep /g/ voiced then buzz softly into /z/.", "mouthType": "final_stop", "guidance": "Feel the vibration carry through the whole ending." },
+      { "symbol": "/ˈæk/", "word": "actually", "family": "Word Stress", "vietnameseHint": "Stress syllable ONE: AC-tu-al-ly.", "mouthType": "stress", "guidance": "Drop energy softly on the trailing syllables." }
+    ],
+    "minimalPair": { "wordA": "bug", "ipaA": "/bʌɡ/", "wordB": "bugs", "ipaB": "/bʌɡz/", "tip": "Always voice the plural /z/ after /g/." },
+    "tipForVietnamese": "Plural endings '-s' and '-es' carry critical grammar meaning in English interviews — practice keeping them crisp."
+  },
+  {
+    "id": "pt-10",
+    "sentence": "Could you clarify the difference between revenue and profit?",
+    "ipa": "/kʊd juː ˈklærɪfaɪ ðə ˈdɪfrəns bɪˈtwiːn ˈrɛvənjuː ænd ˈprɒfɪt/",
+    "focusFamily": "Word Stress",
+    "difficulty": "C1",
+    "expectedPhonemes": [
+      { "symbol": "/ˈklæ/", "word": "clarify", "family": "Word Stress", "vietnameseHint": "Stress syllable ONE: CLAR-i-fy.", "mouthType": "stress", "guidance": "Keep 'clar' bright and strong, 'i' light, and 'fy' secondary." },
+      { "symbol": "/ˈrɛ/", "word": "revenue", "family": "Word Stress", "vietnameseHint": "Stress syllable ONE: REV-e-nue.", "mouthType": "stress", "guidance": "Drop pitch neatly after 'REV'." },
+      { "symbol": "/ˈprɒ/", "word": "profit", "family": "Final Consonants", "vietnameseHint": "End cleanly with a light /t/ tap.", "mouthType": "final_stop", "guidance": "Close off 'fit' sharply without adding an extra vowel." }
+    ],
+    "minimalPair": { "wordA": "present (n)", "ipaA": "/ˈprɛzənt/", "wordB": "present (v)", "ipaB": "/prɪˈzɛnt/", "tip": "Stress timing makes executive English sound effortless." },
+    "tipForVietnamese": "Business vocabulary pops when you exaggerate stressed syllables and soften schwa /ə/ vowels."
+  },
+  {
+    "id": "pt-11",
+    "sentence": "Practice makes progress — speak slower, clearer, and stronger.",
+    "ipa": "/ˈpræktɪs meɪks ˈprəʊɡrɛs spiːk ˈsləʊə ˈklɪərə ænd ˈstrɒŋɡə/",
+    "focusFamily": "Liquids /r/ /l/",
+    "difficulty": "B1",
+    "expectedPhonemes": [
+      { "symbol": "/pr/", "word": "progress", "family": "Liquids /r/ /l/", "vietnameseHint": "Glue 'p' straight into curled 'r' with zero gap.", "mouthType": "r_vs_l", "guidance": "Round lips as your lips release /p/." },
+      { "symbol": "/sl/", "word": "slower", "family": "Liquids /r/ /l/", "vietnameseHint": "Hiss /s/ then immediately tap the ridge for /l/.", "mouthType": "r_vs_l", "guidance": "Transition smoothly without inserting 'uh'." },
+      { "symbol": "/-ks/", "word": "makes", "family": "Final Consonants", "vietnameseHint": "Third-person '-s' stays crisp and audible.", "mouthType": "final_stop", "guidance": "Release a bright ending /s/." }
+    ],
+    "minimalPair": { "wordA": "glass", "ipaA": "/ɡlɑːs/", "wordB": "grass", "ipaB": "/ɡrɑːs/", "tip": "Tongue touches roof for 'glass'; tongue floats for 'grass'." },
+    "tipForVietnamese": "Consonant clusters at the start ('pr', 'sl', 'cl', 'str') become smooth when you prepare the tongue early."
+  },
+  {
+    "id": "pt-12",
+    "sentence": "I really love how welcoming this conversation feels tonight!",
+    "ipa": "/aɪ ˈrɪəli lʌv haʊ ˈwɛlkəmɪŋ ðɪs ˌkɒnvəˈseɪʃən fiːlz təˈnaɪt/",
+    "focusFamily": "Intonation",
+    "difficulty": "B1",
+    "expectedPhonemes": [
+      { "symbol": "↘", "word": "tonight!", "family": "Intonation", "vietnameseHint": "Finish statements with warm falling melody, not a flat tone.", "mouthType": "stress", "guidance": "Peak warmly on 'LOVE' and 'WEL-' then cascade smoothly down to 'tonight'." },
+      { "symbol": "/-lz/", "word": "feels", "family": "Final Consonants", "vietnameseHint": "Hold dark /l/ into a soft buzzing /z/.", "mouthType": "final_stop", "guidance": "Keep ending smooth and voiced." },
+      { "symbol": "/ˈseɪ/", "word": "conversation", "family": "Word Stress", "vietnameseHint": "Primary stress hits '-SA-': con-ver-SA-tion.", "mouthType": "stress", "guidance": "Give '-SA-' the clearest pitch lift in the word." }
+    ],
+    "minimalPair": { "wordA": "live", "ipaA": "/lɪv/", "wordB": "leave", "ipaB": "/liːv/", "tip": "Short vowel for 'live'; stretched smile vowel for 'leave'." },
+    "tipForVietnamese": "Emotion rides on English pitch waves — let happy words lift slightly above your baseline!"
+  }
+]
