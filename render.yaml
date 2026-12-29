@@ -1,5 +1,5 @@
-# Render Blueprint for EchoRoom (Phase 16 — Production Web Service + Render PostgreSQL)
-# Do NOT deploy until you approve, push to GitHub, and configure secret env vars in Render.
+# Render Blueprint for EchoRoom (Hackathon Demo — Render Free Web + Neon Free PostgreSQL)
+# Never put DATABASE_URL, API keys, or secrets in this file.
 services:
   - type: web
     name: echoroom
@@ -33,19 +33,10 @@ services:
       - key: DATABASE_SSL
         value: "true"
       - key: DATABASE_URL
-        fromDatabase:
-          name: echoroom-postgres
-          property: connectionString
+        sync: false
       - key: EMAIL_PROVIDER
         sync: false
       - key: EMAIL_API_KEY
         sync: false
       - key: EMAIL_FROM
         sync: false
-
-databases:
-  - name: echoroom-postgres
-    region: singapore
-    databaseName: echoroom
-    user: echoroom
-    plan: free
