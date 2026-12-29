@@ -274,7 +274,10 @@ export interface BadgeDef {
 export interface AppConfig {
   rtcMode: 'SIM' | 'LIVE';
   aiMode: 'gemini' | 'scripted';
+  aiModel?: string | null;
   agoraAppId?: string | null;
+  agoraConfigured?: boolean;
+  rtcDetail?: string;
 }
 
 export interface FluencyMetricsSnapshot {
@@ -288,6 +291,7 @@ export interface FluencyMetricsSnapshot {
   fluencyScore: number;
   cefrEstimate: CEFRLevel;
   uniqueWordRatio: number;
+  estimatedFromTap?: boolean;
 }
 
 export interface ProgressPayload {

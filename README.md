@@ -43,10 +43,25 @@ npm run build
 npm run dev
 ```
 
-Open `http://localhost:3000`. All API keys in `.env.example` are **completely optional**:
-- `GEMINI_API_KEY`: Upgrades the AI tutor brain when set (automatically falls back to rich 10-node branching scenario trees).
-- `AGORA_APP_ID` + `AGORA_APP_CERTIFICATE`: Flips rooms from `SIM` to `LIVE` via `/api/agora/token`.
-- `DEMO_MODE="mock"`: Forces deterministic SIM mode even when keys exist.
+Open `http://localhost:3000`. All API keys in `.env.example` are **completely optional** — copy `.env.example` to `.env` to customize:
+
+### Environment Variables & Mock / Live Modes
+
+| Variable | Default | Scope | Purpose |
+| --- | --- | --- | --- |
+| `NODE_ENV` | `development` | Server | `development` uses Vite middleware; `production` serves `dist/` |
+| `PORT` | `3000` | Server | Express HTTP server port |
+| `DEMO_MODE` | `auto` | Server | `auto` detects configured keys safely; `mock` forces scripted AI + SIM RTC |
+| `GEMINI_API_KEY` | *(empty)* | **Server-only secret** | Upgrades AI tutor (`src/server/ai.ts`); falls back to scripted branching trees when empty |
+| `GEMINI_MODEL` | `gemini-helium` | Server | Optional Gemini model override |
+| `AGORA_APP_ID` | *(empty)* | Server | Optional Agora App ID for token endpoint config |
+| `AGORA_APP_CERTIFICATE` | *(empty)* | **Server-only secret** | Used server-side only to sign tokens; never exposed to the browser |
+| `APP_URL` | *(empty)* | Optional | Hosted application URL |
+
+- **Running with no API keys:** Leave `GEMINI_API_KEY`, `AGORA_APP_ID`, and `AGORA_APP_CERTIFICATE` blank. EchoRoom automatically boots in deterministic **SIMULATION** mode (`DEMO_MODE=auto` or `mock`).
+- **Configuring Gemini:** Paste your key into `GEMINI_API_KEY=` in `.env` and restart the server. `DEMO_MODE=auto` automatically switches `aiMode` from `scripted` to `gemini`.
+- **Configuring Agora:** Paste `AGORA_APP_ID=` and `AGORA_APP_CERTIFICATE=` in `.env`. Keep `AGORA_APP_CERTIFICATE` strictly server-side. *(Note: `agora-rtc-sdk-ng` and `agora-token` are not yet bundled in this repo, so rooms honestly remain in `SIM` mode until the real SDK is attached.)*
+- **Persistence:** EchoRoom stores data locally in `data/echoroom.db.json` (no `DATABASE_URL` required).
 
 ## 3-Minute Demo Script
 

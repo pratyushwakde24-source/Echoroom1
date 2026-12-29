@@ -125,9 +125,28 @@ export function PronunciationLabPage() {
             Targeted drills for Vietnamese-speaking English learners: interdental /θ/, final consonant clusters, /r/ vs /l/, vowel length, word stress, and sentence melody.
           </p>
         </div>
-        <span className="font-mono text-xs font-bold tabular-nums text-[#4D617D] dark:text-[#A9B8CF]">
-          Target {index + 1} / {PRONUNCIATION_TARGETS.length} · {target.difficulty} · {target.focusFamily}
-        </span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <select
+            aria-label="Jump to pronunciation sentence"
+            value={index}
+            onChange={(e) => {
+              setIndex(Number(e.target.value));
+              setAttempt(null);
+              setRecognized('');
+              setMicNote(null);
+            }}
+            className="h-9 px-3 rounded-xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/12 dark:border-white/12 text-xs font-semibold text-[#1A2E4A] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
+          >
+            {PRONUNCIATION_TARGETS.map((t, idx) => (
+              <option key={t.id} value={idx}>
+                {idx + 1}. {t.focusFamily} ({t.difficulty})
+              </option>
+            ))}
+          </select>
+          <span className="font-mono text-xs font-bold tabular-nums text-[#4D617D] dark:text-[#A9B8CF] whitespace-nowrap">
+            {index + 1} / {PRONUNCIATION_TARGETS.length}
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -229,7 +248,12 @@ export function PronunciationLabPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-bold text-[#4D617D] dark:text-[#A9B8CF]">Phoneme alignment score</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-bold text-[#4D617D] dark:text-[#A9B8CF]">Phoneme alignment score</p>
+                    <span className="px-2 py-0.5 rounded bg-[#FFD166]/25 text-[#92400E] dark:text-[#FFD166] text-[10px] font-mono font-bold uppercase">
+                      Transcript-derived estimate
+                    </span>
+                  </div>
                   <p className="font-mono text-4xl font-extrabold tabular-nums text-[#1A2E4A] dark:text-white mt-0.5">
                     {attempt.overallScore}
                     <span className="text-base text-[#4D617D] dark:text-[#A9B8CF] ml-1">/ 100</span>
@@ -241,6 +265,9 @@ export function PronunciationLabPage() {
                     : 'Focus on the highlighted phonemes below.'}
                 </div>
               </div>
+              <p className="text-[11px] text-[#4D617D] dark:text-[#A9B8CF] -mt-3">
+                Note: This demo scores recognized speech text against target words and common substitution patterns rather than raw acoustic phoneme alignment.
+              </p>
 
               {/* Per-phoneme bars */}
               <div className="space-y-3">

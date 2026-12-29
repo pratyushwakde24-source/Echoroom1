@@ -26,11 +26,12 @@ import { Link } from '../lib/router.tsx';
 import { useApp } from '../context/AppContext.tsx';
 import { WaveformOrb } from '../components/WaveformOrb.tsx';
 import { FluencyHUD } from '../components/FluencyHUD.tsx';
-import { createRTCClient } from '../lib/rtc/agora-engine.ts';
+import { AgoraRTCClient, createRTCClient } from '../lib/rtc/agora-engine.ts';
 import type { IRTCClient } from '../lib/rtc/IRTCClient.ts';
 import { createSttController } from '../lib/voice/stt.ts';
 import { speakText, stopSpeaking } from '../lib/voice/tts.ts';
 import { detectFillers } from '../lib/fluency/fillers.ts';
+import { evaluatePause } from '../lib/fluency/pauses.ts';
 import { calculateAverageWpm, countWords } from '../lib/fluency/wpm.ts';
 import { computeConfidenceScore } from '../lib/fluency/confidence.ts';
 import { createEmptyFluencySnapshot, mapScoreToCefr, scoreFluency } from '../lib/fluency/scorer.ts';
@@ -54,7 +55,13 @@ interface ReportState {
 }
 
 export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
-  const { config, progress, refreshProgress, pushToast } = useApp();
+  const { config, setRtcActiveMode, progress, refreshProgress, pushToast } = useApp();
+  const [roomRtcMode, setRoomRtcMode] = useState<'SIM' | 'LIVE'>('SIM');
+  const [lastAiSource, setLastAiSource] = useState<'gemini' | 'scripted'>(config.aiMode);
+
+  useEffect(() => {
+    setLastAiSource(config.aiMode);
+  }, [config.aiMode]);
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Utterance[]>([]);
@@ -87,6 +94,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
   const totalFillersRef = useRef<string[]>([]);
   const pauseCountRef = useRef<number>(0);
   const longestPauseRef = useRef<number>(0);
+  const pauseCountedForTurnRef = useRef<boolean>(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -133,10 +141,18 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
 
       const client = createRTCClient({
         rtcMode: config.rtcMode,
+        agoraConfigured: config.agoraConfigured,
         agoraAppId: config.agoraAppId,
         peers: [{ uid: loaded.persona.name.toLowerCase(), name: loaded.persona.name, role: 'coach' }],
       });
       rtcRef.current = client;
+      const unsubMode =
+        client instanceof AgoraRTCClient
+          ? client.onModeChange((mode) => {
+              setRoomRtcMode(mode);
+              setRtcActiveMode(mode);
+            })
+          : () => {};
       const unsubVol = client.onVolumeIndicator((levels) => {
         const peak = levels.reduce((m, l) => Math.max(m, l.level), 0.14);
         setEnergy(peak);
@@ -159,7 +175,9 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
       }
 
       return () => {
+        unsubMode();
         unsubVol();
+        setRtcActiveMode('SIM');
         void client.leave();
       };
     }
@@ -169,9 +187,10 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
       active = false;
       stopSpeaking();
       sttRef.current?.stop();
+      setRtcActiveMode('SIM');
       void cleanupPromise.then((fn) => fn?.());
     };
-  }, [scenarioId, config.rtcMode, config.agoraAppId]);
+  }, [scenarioId, config.rtcMode, config.agoraConfigured, config.agoraAppId, setRtcActiveMode]);
 
   // Session clock & live pause timer
   useEffect(() => {
@@ -180,9 +199,32 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
       const now = Date.now();
       setElapsedSec(Math.floor((now - sessionStartRef.current) / 1000));
       setLatencyMs(rtcRef.current?.getLatencyMs() ?? 64);
+
+      if (!isAiSpeaking && !isThinking && lastTurnRef.current > 0) {
+        const paused = evaluatePause(
+          lastTurnRef.current,
+          now,
+          pauseCountRef.current,
+          longestPauseRef.current,
+          pauseCountedForTurnRef.current,
+        );
+        if (paused.newlyTriggered) {
+          pauseCountRef.current = paused.pauseCount;
+          pauseCountedForTurnRef.current = true;
+        }
+        longestPauseRef.current = Math.max(longestPauseRef.current, paused.longestPauseSec);
+        if (paused.inPause) {
+          setMetrics((prev) => ({
+            ...prev,
+            pauseCount: pauseCountRef.current,
+            longestPauseSec: longestPauseRef.current,
+            currentPauseSec: paused.currentPauseSec,
+          }));
+        }
+      }
     }, 1000);
     return () => clearInterval(timer);
-  }, [report]);
+  }, [report, isAiSpeaking, isThinking]);
 
   const handleEndSession = useCallback(async () => {
     if (!sessionId || ending || report) return;
@@ -223,7 +265,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
   }, [sessionId, ending, report, progress, timeline, correction, refreshProgress, pushToast]);
 
   const submitUserUtterance = useCallback(
-    async (rawText: string) => {
+    async (rawText: string, source: 'mic' | 'tap' | 'typed' = 'typed') => {
       const text = rawText.trim();
       if (!text || !scenario || !sessionId || isThinking || report) return;
       setDraftText('');
@@ -234,11 +276,12 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
 
       const now = Date.now();
       const gapSec = Math.max(0, (now - lastTurnRef.current) / 1000);
-      if (gapSec > 10) {
+      if (gapSec > 10 && !pauseCountedForTurnRef.current) {
         pauseCountRef.current += 1;
         longestPauseRef.current = Math.max(longestPauseRef.current, Number(Math.min(6, gapSec / 4).toFixed(1)));
       }
       lastTurnRef.current = now;
+      pauseCountedForTurnRef.current = false;
 
       const words = countWords(text);
       const estimatedTurnSec = Math.max(3, Math.round((words / 2.1) * 1));
@@ -280,6 +323,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
         fluencyScore: scored.fluencyScore,
         cefrEstimate: mapScoreToCefr(scored.fluencyScore),
         uniqueWordRatio: scored.uniqueWordRatio,
+        estimatedFromTap: source !== 'mic',
       });
 
       setTimeline((prev) => [
@@ -331,6 +375,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
           }),
         });
         const turn = (await res.json()) as TutorTurnResponse;
+        if (turn.source) setLastAiSource(turn.source);
         const aiText = [turn.reply, turn.followUpQuestion].filter(Boolean).join(' ');
         const aiUtt: Utterance = {
           id: `utt-a-${Date.now()}`,
@@ -399,7 +444,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
         setEnergy(0.75);
       },
       onFinal: (t) => {
-        void submitUserUtterance(t);
+        void submitUserUtterance(t, 'mic');
       },
       onError: (msg) => {
         setMicWarning(msg);
@@ -611,10 +656,24 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
           <span aria-hidden="true" className="text-[#1A2E4A]/20">·</span>
           <h1 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white">{scenario.title}</h1>
           <span className="text-xs font-mono text-[#4D617D] dark:text-[#A9B8CF]">{scenario.difficulty}</span>
+          <div className="hidden sm:flex items-center gap-2 ml-2">
+            <div className="w-24 h-1.5 rounded-full bg-[#1A2E4A]/10 dark:bg-white/10 overflow-hidden" aria-hidden="true">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#FF6B6B] to-[#2EC4B6] transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.round((messages.filter((m) => m.speaker === 'USER').length / 6) * 100))}%` }}
+              />
+            </div>
+            <span className="text-[11px] font-mono tabular-nums text-[#4D617D] dark:text-[#A9B8CF]">
+              Turn {Math.min(6, messages.filter((m) => m.speaker === 'USER').length)}/6
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
-          <span className="px-2.5 py-1 rounded-lg bg-[#2EC4B6]/15 text-[#1E9E92] dark:text-[#2EC4B6] font-bold">
-            {config.rtcMode}
+          <span className={`px-2.5 py-1 rounded-lg font-bold ${roomRtcMode === 'LIVE' ? 'bg-[#2EC4B6]/15 text-[#1E9E92] dark:text-[#2EC4B6]' : 'bg-[#FFD166]/20 text-[#92400E] dark:text-[#FFD166]'}`}>
+            {roomRtcMode}
+          </span>
+          <span className={`px-2 py-1 rounded-lg font-bold ${lastAiSource === 'gemini' ? 'bg-[#8B7CF6]/15 text-[#5B4BC4] dark:text-[#C4BCFF]' : 'bg-[#F5EDE0] text-[#4D617D] dark:bg-[#1E2C45] dark:text-[#A9B8CF]'}`}>
+            {lastAiSource === 'gemini' ? 'GEMINI' : 'SCRIPTED'}
           </span>
           <span className="text-[#4D617D] dark:text-[#A9B8CF]">{latencyMs}ms</span>
           <span className="text-[#4D617D] dark:text-[#A9B8CF]">{formatTimer(elapsedSec)}</span>
@@ -762,7 +821,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
                     key={reply}
                     type="button"
                     disabled={isThinking}
-                    onClick={() => void submitUserUtterance(reply)}
+                    onClick={() => void submitUserUtterance(reply, 'tap')}
                     className="text-left px-4 py-2.5 rounded-2xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/12 dark:border-white/12 hover:border-[#FF6B6B] dark:hover:border-[#FF6B6B] text-sm font-medium text-[#1A2E4A] dark:text-[#F8FAFC] transition-colors shadow-xs"
                   >
                     {reply}
@@ -790,10 +849,12 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
               className="flex-1 flex items-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                void submitUserUtterance(draftText);
+                void submitUserUtterance(draftText, 'typed');
               }}
             >
               <input
+                id="practice-response-input"
+                name="practiceResponse"
                 type="text"
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}

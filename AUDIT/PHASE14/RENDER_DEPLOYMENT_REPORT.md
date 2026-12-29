@@ -1,0 +1,21 @@
+# EchoRoom — Phase 14 Render Deployment Report
+
+- **Blueprint ([render.yaml](file:///c:/Users/DELL/echoroom/render.yaml)):**
+  - Service type: `web` (`runtime: node`)
+  - Build command: `npm install && npm run build`
+  - Start command: `npm start` (`node dist/server.mjs`)
+  - Health check: `/api/health`
+  - Host/Port binding: `0.0.0.0` + `process.env.PORT || 3000`
+  - Commented `databases:` stub (`echoroom-postgres`) ready when PostgreSQL adapter is wired.
+- **Required Render Environment Variables (do NOT paste into chat):**
+  - `NODE_ENV=production`
+  - `DEMO_MODE=auto` (or `mock` for zero-key preview)
+  - `GEMINI_MODEL=gemini-3.5-flash-lite`
+  - `GEMINI_API_KEY` *(secret, `sync: false`)*
+  - `AGORA_APP_ID` *(secret/env, `sync: false`)*
+  - `AGORA_APP_CERTIFICATE` *(secret, `sync: false`)*
+  - `ALLOWED_ORIGIN` *(optional, exact HTTPS origin if split hosting)*
+- **Production Static & Deep-Link Check (Verified locally on `dist/server.mjs`):**
+  - `GET /practice/job-interview` → `200 OK`, `text/html; charset=UTF-8`, `<div id="root">` present.
+  - `GET /src/assets/images/hero_speaking_studio_1798486993376.jpg` → `200 OK`, `714,259` bytes.
+- **Deployment status:** **NOT DEPLOYED** (stopped cleanly at Deployment Gate awaiting explicit user approval).

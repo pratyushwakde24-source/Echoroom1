@@ -91,41 +91,43 @@ export function nextTurn(params: {
     }
   }
 
-  // Check if a correction rule applies
+  // Check if a correction rule actually applies to what the learner said
   let correction = undefined;
+  const normalizedLower = lower.replace(/[^a-z0-9\s]/g, '').trim();
   if (!correctionAlreadyGiven) {
     if (bestNode.correction) {
-      correction = bestNode.correction;
-    } else if (lower.includes('i am agree')) {
+      const targetPhrase = bestNode.correction.userSaid
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, '')
+        .trim();
+      if (targetPhrase && normalizedLower.includes(targetPhrase)) {
+        correction = bestNode.correction;
+      }
+    }
+    if (!correction && lower.includes('i am agree')) {
       correction = {
         userSaid: 'I am agree',
         betterSay: 'I agree',
         why: "'Agree' is already a verb in English, so skip 'am'.",
       };
-    } else if (lower.includes('there have')) {
+    } else if (!correction && lower.includes('there have')) {
       correction = {
         userSaid: 'there have',
         betterSay: 'there are',
         why: "Use 'there is / there are' to express existence.",
       };
-    } else if (lower.includes('i am know')) {
+    } else if (!correction && lower.includes('i am know')) {
       correction = {
         userSaid: 'I am know',
         betterSay: 'I know',
         why: "'Know' is a stative verb — no 'am' needed.",
       };
-    } else if (lower.includes('go to ') && scenario.id === 'airport-checkin') {
+    } else if (!correction && lower.includes('go to ') && scenario.id === 'airport-checkin') {
       correction = {
         userSaid: 'I go to...',
         betterSay: "I'm flying to...",
         why: 'Use present continuous for travel happening right now.',
       };
-    } else if (userTurnCount === 2) {
-      // Gentle default coaching upgrade mid-session if none matched
-      const fallbackWithCorr = scenario.nodes.find((n) => n.correction);
-      if (fallbackWithCorr?.correction && lower.split(/\s+/).length < 18) {
-        correction = fallbackWithCorr.correction;
-      }
     }
   }
 

@@ -92,7 +92,23 @@ export function FluencyHUD({
     >
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold text-[#4D617D] dark:text-[#A9B8CF]">Live Fluency Score</p>
+          <div className="flex items-center gap-2">
+            <p className="text-xs font-semibold text-[#4D617D] dark:text-[#A9B8CF]">Live Fluency Score</p>
+            <span
+              title={
+                metrics.estimatedFromTap
+                  ? 'Estimated from tap-to-speak chip length because microphone timing was not used.'
+                  : 'Calculated locally from utterance words, fillers, and pauses.'
+              }
+              className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                metrics.estimatedFromTap
+                  ? 'bg-[#FFD166]/25 text-[#92400E] dark:text-[#FFD166]'
+                  : 'bg-[#2EC4B6]/15 text-[#1E9E92] dark:text-[#2EC4B6]'
+              }`}
+            >
+              {metrics.estimatedFromTap ? 'Estimated' : 'Local calc'}
+            </span>
+          </div>
           <div className="flex items-baseline gap-2 mt-0.5">
             <span className="font-mono text-2xl font-bold tabular-nums text-[#1A2E4A] dark:text-white">
               {scorePct}
@@ -194,7 +210,7 @@ export function FluencyHUD({
             {metrics.pauseCount}
           </p>
           <p className="text-[11px] font-mono tabular-nums text-[#4D617D] dark:text-[#A9B8CF] mt-0.5">
-            max {metrics.longestPauseSec.toFixed(1)}s
+            max {metrics.longestPauseSec.toFixed(1)}s{metrics.currentPauseSec >= 1.5 ? ` · now ${metrics.currentPauseSec.toFixed(1)}s` : ''}
           </p>
         </div>
       </div>

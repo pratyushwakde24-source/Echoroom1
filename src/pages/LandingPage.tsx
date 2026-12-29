@@ -1,4 +1,4 @@
-import { ArrowRight, Headphones, Mic, Radar, Users, Volume2 } from 'lucide-react';
+import { ArrowRight, Activity, Headphones, Mic, Radar, Radio, TrendingUp, Users, Volume2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from '../lib/router.tsx';
 import { WaveformOrb } from '../components/WaveformOrb.tsx';
@@ -10,14 +10,19 @@ export function LandingPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center">
-            <motion.p
+            <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="text-sm font-bold text-[#E85555] dark:text-[#FF8C8C] tracking-tight mb-4"
+              className="flex flex-wrap items-center gap-2.5 mb-4"
             >
-              A gym for your voice · Real-time fluency coaching
-            </motion.p>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#1A2E4A] dark:bg-white text-white dark:text-[#101828] font-mono text-[10px] font-bold uppercase tracking-wider">
+                Hackathon Demo
+              </span>
+              <span className="text-sm font-bold text-[#E85555] dark:text-[#FF8C8C] tracking-tight">
+                A gym for your voice · Real-time fluency coaching
+              </span>
+            </motion.div>
             <motion.h1
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -124,9 +129,12 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3-Feature Bento Grid */}
+      {/* 6-Core-Experiences Bento Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
         <div className="max-w-2xl">
+          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#8B7CF6] mb-2">
+            Six connected studios
+          </p>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1A2E4A] dark:text-white">
             Every layer you need to move from hesitation to flow
           </h2>
@@ -135,66 +143,80 @@ export function LandingPage() {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Link
-            href="/practice"
-            className="group rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#FF6B6B]/12 text-[#FF6B6B] flex items-center justify-center mb-5">
-                <Mic className="w-6 h-6" />
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[
+            {
+              href: '/practice',
+              icon: Mic,
+              accentBg: 'bg-[#FF6B6B]/12 text-[#FF6B6B]',
+              linkColor: 'text-[#E85555] dark:text-[#FF8C8C]',
+              title: 'AI Speaking Rooms',
+              desc: 'Six real-life scenarios powered by Gemini AI with scripted fallbacks, contextual follow-ups, hint chips, and gentle phrasing upgrades.',
+              cta: 'Pick a scenario',
+            },
+            {
+              href: '/practice/job-interview',
+              icon: Activity,
+              accentBg: 'bg-[#2EC4B6]/14 text-[#1E9E92] dark:text-[#2EC4B6]',
+              linkColor: 'text-[#1E9E92] dark:text-[#2EC4B6]',
+              title: 'Live Fluency Intelligence',
+              desc: 'Real-time local tracking of WPM (100–150 sweet spot), English + Vietnamese fillers, live silence pauses, and animated confidence waveform.',
+              cta: 'Try live HUD',
+            },
+            {
+              href: '/lab',
+              icon: Radar,
+              accentBg: 'bg-[#8B7CF6]/14 text-[#6B5DD3] dark:text-[#A598FF]',
+              linkColor: 'text-[#6B5DD3] dark:text-[#A598FF]',
+              title: 'Pronunciation Lab',
+              desc: 'Twelve targeted sentences with IPA, minimal-pair ear training, SVG mouth-shape articulation guides, and your persistent Sound Profile radar.',
+              cta: 'Open the lab',
+            },
+            {
+              href: '/clubs',
+              icon: Users,
+              accentBg: 'bg-[#FFD166]/25 text-[#B45309] dark:text-[#FFD166]',
+              linkColor: 'text-[#B45309] dark:text-[#FFD166]',
+              title: 'Social Speaking Clubs',
+              desc: 'Live Agora-powered voice rooms hosted by Coach Aria with Power Cards, Lightning Rounds, and clear YOU vs AI Persona badges.',
+              cta: 'Join a club',
+            },
+            {
+              href: '/cockpit/tech-ai',
+              icon: Radio,
+              accentBg: 'bg-[#1A2E4A]/10 text-[#1A2E4A] dark:bg-white/10 dark:text-white',
+              linkColor: 'text-[#1A2E4A] dark:text-white',
+              title: 'Teacher Cockpit',
+              desc: 'Real-time SSE classroom intelligence with silent-student alerts, private nudges, 15s fluency heatmaps, breakouts, and AI Co-pilot actions.',
+              cta: 'Open cockpit',
+            },
+            {
+              href: '/progress',
+              icon: TrendingUp,
+              accentBg: 'bg-[#2EC4B6]/14 text-[#1E9E92] dark:text-[#2EC4B6]',
+              linkColor: 'text-[#1E9E92] dark:text-[#2EC4B6]',
+              title: 'Personal Progress',
+              desc: 'Streak momentum, CEFR B1→B2 progress bar, fluency/filler/time trend charts, badge shelf, and confetti-powered homework drills.',
+              cta: 'View progress',
+            },
+          ].map((card) => (
+            <Link
+              key={card.title}
+              href={card.href}
+              className="group rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-5 ${card.accentBg}`}>
+                  <card.icon className="w-6 h-6" />
+                </div>
+                <h3 className="text-xl font-extrabold text-[#1A2E4A] dark:text-white">{card.title}</h3>
+                <p className="text-sm text-[#4D617D] dark:text-[#A9B8CF] mt-2 leading-relaxed">{card.desc}</p>
               </div>
-              <h3 className="text-xl font-extrabold text-[#1A2E4A] dark:text-white">
-                AI 1-on-1 Speaking Rooms
-              </h3>
-              <p className="text-sm text-[#4D617D] dark:text-[#A9B8CF] mt-2 leading-relaxed">
-                Practice interviews, IELTS Part 2, coffee orders, and salary talks with instant vocabulary hint chips and one gentle phrasing upgrade per session.
-              </p>
-            </div>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#E85555] dark:text-[#FF8C8C] group-hover:translate-x-1 transition-transform">
-              Pick a scenario <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
-
-          <Link
-            href="/lab"
-            className="group rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#2EC4B6]/14 text-[#1E9E92] dark:text-[#2EC4B6] flex items-center justify-center mb-5">
-                <Radar className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-extrabold text-[#1A2E4A] dark:text-white">
-                Live HUD & Pronunciation Lab
-              </h3>
-              <p className="text-sm text-[#4D617D] dark:text-[#A9B8CF] mt-2 leading-relaxed">
-                Zero-latency local WPM, filler, and pause tracking plus phoneme-level SVG mouth guides for /θ/, final consonants, /r/ vs /l/, and vowel length.
-              </p>
-            </div>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#1E9E92] dark:text-[#2EC4B6] group-hover:translate-x-1 transition-transform">
-              Open the lab <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
-
-          <Link
-            href="/clubs"
-            className="group rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-12 h-12 rounded-2xl bg-[#8B7CF6]/14 text-[#6B5DD3] dark:text-[#A598FF] flex items-center justify-center mb-5">
-                <Users className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-extrabold text-[#1A2E4A] dark:text-white">
-                Social Clubs & Teacher Cockpit
-              </h3>
-              <p className="text-sm text-[#4D617D] dark:text-[#A9B8CF] mt-2 leading-relaxed">
-                Join live speaking circles hosted by AI Coach Aria, catch flying Power Cards, and open the Cockpit in a second tab to nudge quiet learners or trigger breakouts.
-              </p>
-            </div>
-            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-[#6B5DD3] dark:text-[#A598FF] group-hover:translate-x-1 transition-transform">
-              Join a club <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
+              <span className={`mt-6 inline-flex items-center gap-1.5 text-sm font-bold group-hover:translate-x-1 transition-transform ${card.linkColor}`}>
+                {card.cta} <ArrowRight className="w-4 h-4" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

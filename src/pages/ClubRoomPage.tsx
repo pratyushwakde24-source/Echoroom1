@@ -13,24 +13,42 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from '../lib/router.tsx';
 import { useApp } from '../context/AppContext.tsx';
+import { AgoraRTCClient, createRTCClient } from '../lib/rtc/agora-engine.ts';
+import type { IRTCClient } from '../lib/rtc/IRTCClient.ts';
 import { speakText, stopSpeaking } from '../lib/voice/tts.ts';
 import { createSttController } from '../lib/voice/stt.ts';
 import type { ClubParticipant, ClubRoom } from '../types/echoroom.ts';
 
-const CLUB_QUICK_REPLIES = [
-  'I would let AI handle meeting notes, yet I always keep creative talks human!',
-  'Real-time feedback is a real game-changer because it removes the fear of making mistakes.',
-  'That jump in voice latency feels genuinely breathtaking when talking with friends abroad.',
-];
+const CLUB_QUICK_REPLIES_BY_ROOM: Record<string, string[]> = {
+  'tech-ai': [
+    'I would let AI handle meeting notes, yet I always keep creative talks human!',
+    'Real-time feedback is a real game-changer because it removes the fear of making mistakes.',
+    'That jump in voice latency feels genuinely breathtaking when talking with friends abroad.',
+  ],
+  'travel-stories': [
+    'My favorite trip was wandering through narrow street-food alleys in Da Nang after rain.',
+    'I always get lost on purpose on the first afternoon to discover hidden local cafes.',
+    'Traveling solo pushed me to start conversations with strangers and boosted my confidence.',
+  ],
+  'debate-night': [
+    'I see both sides, yet short focused practice beats memorizing rules for hours.',
+    'On the other hand, live speaking builds instincts that textbooks simply cannot teach.',
+    'To keep it balanced, I would combine ten minutes of grammar review with daily speaking.',
+  ],
+};
 
 export function ClubRoomPage({ roomId }: { roomId: string }) {
-  const { config, pushToast } = useApp();
+  const { config, setRtcActiveMode, pushToast } = useApp();
   const [room, setRoom] = useState<ClubRoom | null>(null);
   const [activeSpeakerId, setActiveSpeakerId] = useState<string | null>('coach-aria');
   const [draft, setDraft] = useState('');
   const [listening, setListening] = useState(false);
   const [nudgeBanner, setNudgeBanner] = useState<string | null>(null);
   const [latencyMs, setLatencyMs] = useState(68);
+  const [clubRtcMode, setClubRtcMode] = useState<'SIM' | 'LIVE'>('SIM');
+  const [realRemoteCount, setRealRemoteCount] = useState(0);
+  const [sseStatus, setSseStatus] = useState<'connecting' | 'connected' | 'reconnecting'>('connecting');
+  const rtcRef = useRef<IRTCClient | null>(null);
   const sttRef = useRef<ReturnType<typeof createSttController> | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -44,8 +62,11 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
 
     // Real-time SSE sync with Teacher Cockpit tab
     const es = new EventSource(`/api/clubs/${encodeURIComponent(roomId)}/stream`);
+    es.addEventListener('connected', () => setSseStatus('connected'));
+    es.onerror = () => setSseStatus('reconnecting');
     es.addEventListener('room:updated', (evt) => {
       try {
+        setSseStatus('connected');
         const payload = JSON.parse((evt as MessageEvent).data) as { room: ClubRoom; actionType?: string };
         setRoom(payload.room);
         if (payload.actionType === 'nudge') {
@@ -64,17 +85,46 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
       }
     });
 
-    const jitter = setInterval(() => {
-      setLatencyMs(48 + Math.floor(Math.random() * 58));
-    }, 2400);
+    const rtcClient = createRTCClient({
+      rtcMode: config.rtcMode,
+      agoraConfigured: config.agoraConfigured,
+      agoraAppId: config.agoraAppId,
+    });
+    rtcRef.current = rtcClient;
+    const unsubMode =
+      rtcClient instanceof AgoraRTCClient
+        ? rtcClient.onModeChange((mode) => {
+            setClubRtcMode(mode);
+            setRtcActiveMode(mode);
+          })
+        : () => {};
+    const unsubJoin = rtcClient.onUserJoined(() => {
+      if (rtcClient instanceof AgoraRTCClient) {
+        setRealRemoteCount(rtcClient.realRemoteCount);
+      }
+    });
+    const unsubLeave = rtcClient.onUserLeft(() => {
+      if (rtcClient instanceof AgoraRTCClient) {
+        setRealRemoteCount(rtcClient.realRemoteCount);
+      }
+    });
+    void rtcClient.join(`echoroom-club-${roomId}`, 'speaker');
+    const unsubVol = rtcClient.onVolumeIndicator(() => {
+      setLatencyMs(rtcClient.getLatencyMs());
+    });
 
     return () => {
       es.close();
-      clearInterval(jitter);
+      unsubMode();
+      unsubJoin();
+      unsubLeave();
+      unsubVol();
+      setRtcActiveMode('SIM');
+      void rtcClient.leave();
       stopSpeaking();
       sttRef.current?.stop();
     };
-  }, [roomId, pushToast]);
+  }, [roomId, pushToast, config.rtcMode, config.agoraConfigured, config.agoraAppId, setRtcActiveMode]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -180,6 +230,15 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
         <p className="text-[11px] text-[#4D617D] dark:text-[#A9B8CF]">
           {p.city} · {p.level}
         </p>
+        <span
+          className={`mt-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase tracking-wide ${
+            p.isSimulated
+              ? 'bg-[#8B7CF6]/12 text-[#5B4BC4] dark:text-[#C4BCFF]'
+              : 'bg-[#2EC4B6]/15 text-[#1E9E92] dark:text-[#2EC4B6]'
+          }`}
+        >
+          {p.isSimulated ? 'AI persona' : 'You'}
+        </span>
         <div className="mt-2 font-mono text-[11px] tabular-nums text-[#1E9E92] dark:text-[#2EC4B6] font-bold">
           {p.fluencyScore} fluency · {p.speakingTimeSec}s
         </div>
@@ -198,7 +257,14 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
           <span aria-hidden="true" className="text-[#1A2E4A]/25">·</span>
           <h1 className="text-xl font-extrabold text-[#1A2E4A] dark:text-white">{room.topic}</h1>
           <span className="font-mono text-xs text-[#4D617D] dark:text-[#A9B8CF]">
-            {config.rtcMode} · {latencyMs}ms
+            <strong className={clubRtcMode === 'LIVE' ? 'text-[#1E9E92] dark:text-[#2EC4B6]' : 'text-[#92400E] dark:text-[#FFD166]'}>
+              {clubRtcMode}
+            </strong>
+            {' '}· {latencyMs}ms ·{' '}
+            <span className={sseStatus === 'connected' ? 'text-[#1E9E92] dark:text-[#2EC4B6] font-bold' : 'text-[#D97706]'}>
+              SSE {sseStatus}
+            </span>
+            {clubRtcMode === 'LIVE' ? ` · ${realRemoteCount} remote` : ' · simulated AI peers'}
           </span>
         </div>
         <Link
@@ -255,6 +321,22 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFD166] text-[#1A2E4A] hover:opacity-95 text-xs font-bold"
               >
                 <Zap className="w-3.5 h-3.5" /> {room.lightningRoundActive ? 'End Lightning' : 'Lightning Round'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const quiet = [...room.participants].sort((a, b) => b.silentSec - a.silentSec)[0];
+                  if (quiet) {
+                    void sendAction({
+                      type: 'nudge',
+                      participantId: quiet.id,
+                      text: `Hey ${quiet.name}, we'd love to hear your take! Try: "In my experience..."`,
+                    });
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold"
+              >
+                Call Quiet Member
               </button>
               <button
                 type="button"
@@ -328,7 +410,7 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
           {/* Quick-tap replies + Composer */}
           <div className="space-y-3">
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-              {CLUB_QUICK_REPLIES.map((line) => (
+              {(CLUB_QUICK_REPLIES_BY_ROOM[room.id] ?? CLUB_QUICK_REPLIES_BY_ROOM['tech-ai']).map((line) => (
                 <button
                   key={line}
                   type="button"
@@ -358,6 +440,8 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
                 }}
               >
                 <input
+                  id="club-message-input"
+                  name="clubMessage"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Share your take with the circle..."

@@ -1,0 +1,51 @@
+# Render Blueprint for EchoRoom (Phase 16 — Production Web Service + Render PostgreSQL)
+# Do NOT deploy until you approve, push to GitHub, and configure secret env vars in Render.
+services:
+  - type: web
+    name: echoroom
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: auto
+      - key: REQUIRE_AUTH
+        value: "true"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AGORA_APP_ID
+        sync: false
+      - key: AGORA_APP_CERTIFICATE
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: echoroom-postgres
+          property: connectionString
+      - key: EMAIL_PROVIDER
+        sync: false
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+
+databases:
+  - name: echoroom-postgres
+    region: singapore
+    databaseName: echoroom
+    user: echoroom
+    plan: free

@@ -37,6 +37,7 @@ function BadgeIcon({ icon }: { icon: BadgeDef['icon'] }) {
 export function ProgressPage() {
   const { progress, refreshProgress, pushToast } = useApp();
   const [completingId, setCompletingId] = useState<string | null>(null);
+  const [showAllDrills, setShowAllDrills] = useState(false);
 
   if (!progress) {
     return (
@@ -82,7 +83,9 @@ export function ProgressPage() {
       {/* Header CEFR & Streak Card */}
       <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-6 space-y-2">
-          <p className="text-xs font-mono font-bold text-[#8B7CF6]">Personal Speaking Path</p>
+          <p className="text-xs font-mono font-bold text-[#8B7CF6]">
+            Personal Speaking Path · Includes seeded demo profile (Minh) + your live sessions
+          </p>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E4A] dark:text-white">
             Keep rolling, {user.name}!
           </h1>
@@ -123,14 +126,25 @@ export function ProgressPage() {
 
       {/* Homework Drills */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-extrabold text-[#1A2E4A] dark:text-white">Homework drills</h2>
-          <span className="text-xs font-mono text-[#4D617D] dark:text-[#A9B8CF]">
-            {homeworkDrills.filter((d) => d.completed).length} / {homeworkDrills.length} completed
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-mono text-[#4D617D] dark:text-[#A9B8CF]">
+              {homeworkDrills.filter((d) => d.completed).length} / {homeworkDrills.length} completed
+            </span>
+            {homeworkDrills.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllDrills((v) => !v)}
+                className="text-xs font-bold text-[#8B7CF6] hover:underline"
+              >
+                {showAllDrills ? 'Show latest 3' : `Show all (${homeworkDrills.length})`}
+              </button>
+            )}
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {homeworkDrills.slice(0, 3).map((drill) => (
+          {(showAllDrills ? homeworkDrills : homeworkDrills.slice(0, 3)).map((drill) => (
             <div
               key={drill.id}
               className={`rounded-3xl border p-6 flex flex-col justify-between gap-4 shadow-sm ${
@@ -172,7 +186,7 @@ export function ProgressPage() {
       </section>
 
       {/* Trend Charts */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm">
           <h2 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white mb-4">Fluency score trend</h2>
           <div className="h-56">
@@ -198,6 +212,21 @@ export function ProgressPage() {
                 <YAxis stroke="#64748B" fontSize={12} />
                 <Tooltip />
                 <Bar dataKey="fillers" fill="#FF6B6B" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm">
+          <h2 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white mb-4">Speaking time (mins)</h2>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
+                <XAxis dataKey="label" stroke="#64748B" fontSize={12} />
+                <YAxis stroke="#64748B" fontSize={12} />
+                <Tooltip />
+                <Bar dataKey="minutes" fill="#8B7CF6" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

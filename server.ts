@@ -4,10 +4,36 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { z } from 'zod';
+import agoraTokenPkg from 'agora-token';
 import clubScripts from './fixtures/club-scripts.json';
 import { store } from './src/server/store.ts';
 import { realtimeHub } from './src/server/realtime.ts';
-import { generateTutorTurn, getAiMode } from './src/server/ai.ts';
+import { generateSessionFeedback, generateTutorTurn, getAiMode, getGeminiModel } from './src/server/ai.ts';
+import { checkDatabaseHealth, closePool, isPostgresConfigured } from './src/server/db/pool.ts';
+import { runMigrations } from './src/server/db/migrations.ts';
+import {
+  authenticateUser,
+  changeUserPassword,
+  createPasswordResetToken,
+  getAuthStorageMode,
+  isTeacherAssignedToStudent,
+  registerUser,
+  resetPasswordWithToken,
+  revokeSession,
+  verifyEmailToken,
+} from './src/server/auth/service.ts';
+import {
+  attachAuth,
+  clearSessionCookie,
+  requireAuth,
+  requireRole,
+  setSessionCookie,
+  verifyCsrfOrigin,
+} from './src/server/auth/middleware.ts';
+import { isEmailConfigured, sendAuthEmail } from './src/server/auth/email.ts';
+
+const { RtcTokenBuilder, RtcRole } = agoraTokenPkg;
 import { scorePronunciation } from './src/lib/pronunciation/scorer.ts';
 import { detectFillers } from './src/lib/fluency/fillers.ts';
 import { calculateAverageWpm } from './src/lib/fluency/wpm.ts';
@@ -18,21 +44,402 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
 
+const createSessionSchema = z.object({
+  scenarioId: z.string().min(1).max(80).default('job-interview'),
+  mode: z.enum(['AI_TUTOR', 'CLUB', 'PRONUNCIATION', 'CLASS']).default('AI_TUTOR'),
+});
+
+const utteranceSchema = z.object({
+  speaker: z.enum(['USER', 'AI', 'COACH']).default('USER'),
+  speakerName: z.string().max(80).optional(),
+  text: z.string().max(2000).default(''),
+  startMs: z.number().finite().min(0).default(0),
+  endMs: z.number().finite().min(0).default(4000),
+  wpm: z.number().finite().min(0).max(400).optional(),
+  correction: z
+    .object({
+      userSaid: z.string(),
+      betterSay: z.string(),
+      why: z.string(),
+    })
+    .optional(),
+});
+
+const endSessionSchema = z.object({
+  durationSec: z.number().finite().min(1).max(7200).default(90),
+  pauseCount: z.number().int().min(0).max(500).default(1),
+  longestPauseSec: z.number().finite().min(0).max(300).default(1.6),
+  timelinePoints: z
+    .array(
+      z.object({
+        sec: z.number().finite().min(0),
+        wpm: z.number().finite().min(0).max(400),
+        fillers: z.number().int().min(0),
+        isPause: z.boolean(),
+      }),
+    )
+    .optional(),
+  customSummary: z.string().max(1000).optional(),
+  keyFix: z
+    .object({
+      userSaid: z.string(),
+      betterSay: z.string(),
+      why: z.string(),
+    })
+    .optional(),
+});
+
+const pronunciationScoreSchema = z.object({
+  targetId: z.string().min(1).max(80),
+  recognizedText: z.string().max(1000).default(''),
+});
+
+const clubActionSchema = z.object({
+  type: z.enum(['message', 'nudge', 'power_card', 'breakout', 'reunite', 'lightning', 'kudos']),
+  participantId: z.string().max(80).optional(),
+  text: z.string().max(1200).optional(),
+  senderId: z.string().max(80).optional(),
+  senderName: z.string().max(80).optional(),
+  word: z.string().max(80).optional(),
+  meaning: z.string().max(240).optional(),
+  example: z.string().max(400).optional(),
+});
+
 function getRtcConfig() {
-  const hasAgora =
+  const hasAgoraCreds =
     process.env.DEMO_MODE !== 'mock' &&
     Boolean(process.env.AGORA_APP_ID?.trim()) &&
     Boolean(process.env.AGORA_APP_CERTIFICATE?.trim());
   return {
-    rtcMode: (hasAgora ? 'LIVE' : 'SIM') as 'SIM' | 'LIVE',
+    rtcMode: (hasAgoraCreds ? 'LIVE' : 'SIM') as 'SIM' | 'LIVE',
     aiMode: getAiMode(),
-    agoraAppId: hasAgora ? process.env.AGORA_APP_ID!.trim() : null,
+    aiModel: getAiMode() === 'gemini' ? getGeminiModel() : null,
+    agoraAppId: hasAgoraCreds ? process.env.AGORA_APP_ID!.trim() : null,
+    agoraConfigured: hasAgoraCreds,
+    rtcDetail: hasAgoraCreds
+      ? 'Agora credentials & real RtcTokenBuilder ready; rooms display LIVE after channel join succeeds.'
+      : 'Running deterministic zero-key SIM transport.',
   };
 }
 
 export function createApp() {
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+
+  // Lightweight security headers (zero extra dependencies)
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+  });
+
+  // Request ID & structured JSON logging (never logs secrets, tokens, or bodies)
+  app.use((req, res, next) => {
+    const reqId = (req.headers['x-request-id'] as string | undefined)?.slice(0, 64) || crypto.randomUUID();
+    res.setHeader('X-Request-Id', reqId);
+    const start = Date.now();
+    res.on('finish', () => {
+      if (req.path.startsWith('/api/') && process.env.NODE_ENV !== 'test') {
+        console.log(
+          JSON.stringify({
+            level: res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info',
+            reqId,
+            method: req.method,
+            path: req.path,
+            status: res.statusCode,
+            durationMs: Date.now() - start,
+          }),
+        );
+      }
+    });
+    next();
+  });
+
+  // Strict CORS allowlist for split frontend/backend hosting
+  const allowedOrigin = process.env.ALLOWED_ORIGIN?.trim();
+  if (allowedOrigin) {
+    app.use((req, res, next) => {
+      const origin = req.headers.origin;
+      if (origin === allowedOrigin) {
+        res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+        res.setHeader('Vary', 'Origin');
+        res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type,X-Request-Id');
+      }
+      if (req.method === 'OPTIONS') {
+        res.status(origin === allowedOrigin ? 204 : 403).end();
+        return;
+      }
+      next();
+    });
+  }
+
+  // Simple sliding-window in-memory rate limiter for expensive endpoints
+  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+  const rateLimit = (maxPerMinute: number): express.RequestHandler => (req, res, next) => {
+    const key = `${req.path}:${req.ip || 'local'}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || now > bucket.resetAt) {
+      rateBuckets.set(key, { count: 1, resetAt: now + 60_000 });
+      next();
+      return;
+    }
+    if (bucket.count >= maxPerMinute) {
+      res.status(429).json({ error: 'Too many requests — please wait a moment and try again.' });
+      return;
+    }
+    bucket.count += 1;
+    next();
+  };
+
+  // Liveness check for Render / Railway / uptime monitors (zero secrets)
+  app.get('/api/health', (_req, res) => {
+    const cfg = getRtcConfig();
+    res.json({
+      status: 'ok',
+      uptimeSec: Math.round(process.uptime()),
+      aiMode: cfg.aiMode,
+      agoraConfigured: cfg.agoraConfigured,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Attach authenticated user from HttpOnly server-side session cookie + CSRF check
+  app.use('/api', verifyCsrfOrigin, attachAuth);
+
+  // Dependency readiness check (honestly reports Postgres + Auth status)
+  app.get('/api/ready', async (_req, res) => {
+    const cfg = getRtcConfig();
+    const pgConfigured = isPostgresConfigured();
+    const dbHealth = pgConfigured ? await checkDatabaseHealth() : { ok: true, mode: 'local_json_ephemeral' };
+    const isDurable = pgConfigured && Boolean(dbHealth.ok);
+    res.status(pgConfigured && !dbHealth.ok ? 503 : 200).json({
+      status: pgConfigured && !dbHealth.ok ? 'degraded' : 'ready',
+      deploymentTier: isDurable ? 'production_db_ready' : 'demo_only',
+      checks: {
+        store: {
+          ok: dbHealth.ok,
+          mode: pgConfigured ? 'postgresql' : 'local_json_ephemeral',
+          durable: isDurable,
+          ...(pgConfigured && 'latencyMs' in dbHealth && dbHealth.latencyMs !== undefined
+            ? { latencyMs: dbHealth.latencyMs }
+            : {}),
+        },
+        auth: {
+          ok: true,
+          implemented: true,
+          storageMode: getAuthStorageMode(),
+          emailConfigured: isEmailConfigured(),
+        },
+        ai: {
+          ok: true,
+          mode: cfg.aiMode,
+        },
+        rtc: {
+          ok: true,
+          mode: cfg.agoraConfigured ? 'agora_token_ready' : 'sim',
+        },
+      },
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // =========================================================================
+  // Phase 15 Authentication & RBAC API Routes
+  // =========================================================================
+  const registerSchema = z.object({
+    email: z.string().email().max(255),
+    password: z.string().min(8).max(128),
+    name: z.string().min(2).max(120),
+    role: z.enum(['LEARNER', 'TEACHER']).optional(),
+  });
+
+  const loginSchema = z.object({
+    email: z.string().email().max(255),
+    password: z.string().min(1).max(128),
+  });
+
+  const resetSchema = z.object({
+    token: z.string().min(10).max(200),
+    newPassword: z.string().min(8).max(128),
+  });
+
+  const changePwdSchema = z.object({
+    currentPassword: z.string().min(1).max(128),
+    newPassword: z.string().min(8).max(128),
+  });
+
+  app.post('/api/auth/register', rateLimit(20), async (req, res) => {
+    const parsed = registerSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Please provide a valid name, email, and password (min 8 chars).' });
+      return;
+    }
+    try {
+      const { user, rawVerifyToken } = await registerUser(parsed.data);
+      const emailResult = await sendAuthEmail({
+        to: user.email,
+        subject: 'Verify your EchoRoom account',
+        html: `<p>Welcome to EchoRoom, ${user.name}! Verification token: <code>${rawVerifyToken}</code></p>`,
+      });
+      res.status(201).json({
+        user,
+        emailVerification: {
+          delivered: emailResult.delivered,
+          provider: emailResult.provider,
+          message: emailResult.message,
+          ...(process.env.NODE_ENV !== 'production' && !emailResult.delivered ? { devVerifyToken: rawVerifyToken } : {}),
+        },
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'EMAIL_EXISTS') {
+        // Generic conflict message to limit enumeration risk
+        res.status(409).json({ error: 'An account with this email already exists.' });
+        return;
+      }
+      res.status(500).json({ error: 'Unable to register account right now.' });
+    }
+  });
+
+  app.post('/api/auth/login', rateLimit(25), async (req, res) => {
+    const parsed = loginSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Email and password are required.' });
+      return;
+    }
+    const result = await authenticateUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
+    if (!result) {
+      res.status(401).json({ error: 'Invalid email or password.' });
+      return;
+    }
+    setSessionCookie(res, result.rawSessionToken, result.expiresAt);
+    res.json({ user: result.user });
+  });
+
+  app.post('/api/auth/logout', async (req, res) => {
+    if (req.sessionToken) {
+      await revokeSession(req.sessionToken);
+    }
+    clearSessionCookie(res);
+    res.json({ ok: true });
+  });
+
+  app.get('/api/auth/me', (req, res) => {
+    if (!req.authUser) {
+      res.status(401).json({ error: 'Not authenticated' });
+      return;
+    }
+    res.json({ user: req.authUser, authStorageMode: getAuthStorageMode(), emailConfigured: isEmailConfigured() });
+  });
+
+  app.post('/api/auth/verify-email', rateLimit(20), async (req, res) => {
+    const token = String(req.body?.token ?? '');
+    if (!token) {
+      res.status(400).json({ error: 'Verification token is required.' });
+      return;
+    }
+    const ok = await verifyEmailToken(token);
+    if (!ok) {
+      res.status(400).json({ error: 'Invalid or expired verification token.' });
+      return;
+    }
+    res.json({ verified: true });
+  });
+
+  app.post('/api/auth/forgot-password', rateLimit(15), async (req, res) => {
+    const email = String(req.body?.email ?? '');
+    if (!email.includes('@')) {
+      res.status(400).json({ error: 'Please provide a valid email address.' });
+      return;
+    }
+    const rawToken = await createPasswordResetToken(email);
+    let emailDelivered = false;
+    if (rawToken) {
+      const emailRes = await sendAuthEmail({
+        to: email,
+        subject: 'Reset your EchoRoom password',
+        html: `<p>Your EchoRoom password reset token: <code>${rawToken}</code></p>`,
+      });
+      emailDelivered = emailRes.delivered;
+    }
+    // Always return generic 200 to prevent account enumeration
+    res.json({
+      message: 'If an account matches that email, reset instructions have been processed.',
+      emailDelivered,
+      ...(process.env.NODE_ENV !== 'production' && rawToken && !emailDelivered ? { devResetToken: rawToken } : {}),
+    });
+  });
+
+  app.post('/api/auth/reset-password', rateLimit(15), async (req, res) => {
+    const parsed = resetSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Valid token and new password (min 8 chars) are required.' });
+      return;
+    }
+    const ok = await resetPasswordWithToken(parsed.data.token, parsed.data.newPassword);
+    if (!ok) {
+      res.status(400).json({ error: 'Invalid or expired reset token.' });
+      return;
+    }
+    clearSessionCookie(res);
+    res.json({ reset: true });
+  });
+
+  app.post('/api/auth/change-password', requireAuth, async (req, res) => {
+    const parsed = changePwdSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Current password and new password (min 8 chars) are required.' });
+      return;
+    }
+    const ok = await changeUserPassword(req.authUser!.id, parsed.data.currentPassword, parsed.data.newPassword);
+    if (!ok) {
+      res.status(400).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+    clearSessionCookie(res);
+    res.json({ changed: true });
+  });
+
+  // Protected RBAC + Tenant Isolation routes (Teacher Cockpit / Admin)
+  app.get('/api/teacher/students/:studentId/summary', requireRole('TEACHER', 'ADMIN'), async (req, res) => {
+    const actor = req.authUser!;
+    const targetStudentId = String(req.params.studentId);
+    if (actor.role !== 'ADMIN') {
+      const assigned = await isTeacherAssignedToStudent(actor.id, targetStudentId);
+      if (!assigned) {
+        res.status(403).json({ error: 'You are not assigned to this student.' });
+        return;
+      }
+    }
+    res.json({
+      studentId: targetStudentId,
+      authorizedBy: actor.role,
+      note: 'Teacher-student relationship verified server-side.',
+    });
+  });
+
+  app.get('/api/admin/status', requireRole('ADMIN'), (_req, res) => {
+    res.json({
+      authStorageMode: getAuthStorageMode(),
+      postgresConfigured: isPostgresConfigured(),
+      emailConfigured: isEmailConfigured(),
+    });
+  });
+
+  // Protected learner-scoped profile endpoint (never trusts client-supplied userId)
+  app.get('/api/me/overview', requireAuth, (req, res) => {
+    res.json({
+      user: req.authUser,
+      message: 'Scoped strictly to authenticated server-side session.',
+    });
+  });
 
   app.get('/api/config', (_req, res) => {
     res.json(getRtcConfig());
@@ -51,7 +458,7 @@ export function createApp() {
     res.json({ scenario });
   });
 
-  app.post('/api/tutor/turn', async (req, res) => {
+  app.post('/api/tutor/turn', rateLimit(40), async (req, res) => {
     try {
       const { scenarioId, history = [], userUtterance = '', silenceSec = 0, correctionAlreadyGiven = false, userMetrics } = req.body ?? {};
       const scenario = store.getScenario(scenarioId) ?? store.getScenarios()[0];
@@ -69,22 +476,54 @@ export function createApp() {
     }
   });
 
+function isStrictAuthMode(): boolean {
+  return process.env.REQUIRE_AUTH === 'true' || isPostgresConfigured();
+}
+
+const VALID_AGORA_CHANNEL_RE = /^(echoroom-club-(tech-ai|travel-stories|debate-night)|room-[a-z0-9-]+|echoroom-[a-z0-9-]+)$/;
+
   app.post('/api/session', (req, res) => {
-    const { scenarioId = 'job-interview', mode = 'AI_TUTOR' } = req.body ?? {};
-    const session = store.createSession({ scenarioId, mode });
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const parsed = createSessionSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid session payload', details: parsed.error.flatten() });
+      return;
+    }
+    const ownerId = req.authUser?.id;
+    const session = store.createSession({
+      scenarioId: parsed.data.scenarioId,
+      mode: parsed.data.mode,
+      userId: ownerId,
+    });
     res.status(201).json({ session });
   });
 
   app.post('/api/session/:id/utterance', (req, res) => {
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
     const session = store.getSession(req.params.id);
     if (!session) {
       res.status(404).json({ error: 'Session not found' });
       return;
     }
-    const { speaker = 'USER', speakerName, text = '', startMs = 0, endMs = 4000, correction } = req.body ?? {};
+    if (isStrictAuthMode() && session.userId !== req.authUser!.id && req.authUser!.role !== 'ADMIN') {
+      res.status(403).json({ error: 'Forbidden: session belongs to another learner.' });
+      return;
+    }
+    const parsed = utteranceSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid utterance payload', details: parsed.error.flatten() });
+      return;
+    }
+    const { speaker, speakerName, text, startMs, endMs, correction } = parsed.data;
     const durationSec = Math.max(2, (endMs - startMs) / 1000);
     const fillers = detectFillers(text, durationSec).matches;
-    const wpm = req.body?.wpm ?? calculateAverageWpm(text, durationSec);
+    const wpm = parsed.data.wpm ?? calculateAverageWpm(text, durationSec);
     const sentiment = classifyUtteranceSentiment(text, fillers.length, wpm);
 
     const utterance = store.addUtterance({
@@ -104,20 +543,54 @@ export function createApp() {
     res.status(201).json({ utterance });
   });
 
-  app.post('/api/session/:id/end', (req, res) => {
+  app.post('/api/session/:id/end', async (req, res) => {
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const parsed = endSessionSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid end-session payload', details: parsed.error.flatten() });
+      return;
+    }
+    const existing = store.getSession(req.params.id);
+    if (!existing) {
+      res.status(404).json({ error: 'Session not found' });
+      return;
+    }
+    if (isStrictAuthMode() && existing.userId !== req.authUser!.id && req.authUser!.role !== 'ADMIN') {
+      res.status(403).json({ error: 'Forbidden: session belongs to another learner.' });
+      return;
+    }
     try {
-      const { durationSec = 90, pauseCount = 1, longestPauseSec = 1.6, timelinePoints, customSummary, keyFix } = req.body ?? {};
+      const { durationSec, pauseCount, longestPauseSec, timelinePoints, customSummary, keyFix } = parsed.data;
+      const userTranscripts = store
+        .getSessionUtterances(req.params.id)
+        .filter((u) => u.speaker === 'USER')
+        .map((u) => u.text);
+      const aiFeedback =
+        !customSummary && getAiMode() === 'gemini' && userTranscripts.length > 0
+          ? await generateSessionFeedback({
+              scenarioTitle: existing.scenarioTitle,
+              userTranscripts,
+              wpmAvg: existing.wpmAvg || Math.round((userTranscripts.join(' ').split(/\s+/).length / Math.max(15, durationSec)) * 60),
+              fillerCount: existing.fillerCount,
+              cefrEstimate: existing.cefrEstimate,
+            })
+          : null;
+
       const result = store.endSession({
         sessionId: req.params.id,
         durationSec,
         pauseCount,
         longestPauseSec,
         timelinePoints,
-        customSummary,
+        customSummary: customSummary ?? aiFeedback?.summary,
         keyFix,
+        customHomework: aiFeedback?.customDrills,
       });
       realtimeHub.broadcast(`session:${req.params.id}`, 'session:ended', result);
-      res.json(result);
+      res.json({ ...result, feedbackSource: aiFeedback ? 'gemini' : 'scripted' });
     } catch (error) {
       res.status(404).json({ error: error instanceof Error ? error.message : 'Session not found' });
     }
@@ -129,50 +602,92 @@ export function createApp() {
   });
 
   app.post('/api/pronunciation/score', (req, res) => {
-    const { targetId, recognizedText = '' } = req.body ?? {};
-    if (!targetId) {
-      res.status(400).json({ error: 'targetId is required' });
+    const parsed = pronunciationScoreSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'targetId is required', details: parsed.error.flatten() });
       return;
     }
+    const { targetId, recognizedText } = parsed.data;
     const rawAttempt = scorePronunciation({
       targetId,
       recognizedText,
       userId: store.getUser().id,
     });
     const saved = store.savePronunciationAttempt(rawAttempt);
-    res.json(saved);
+    res.json({
+      ...saved,
+      scoringMethod: 'transcript_heuristic',
+      disclaimer: 'Scores are transcript-derived estimates comparing recognized text against target words and common substitution patterns (not acoustic phoneme alignment).',
+    });
   });
 
-  app.get('/api/agora/token', (req, res) => {
+  app.get('/api/agora/token', rateLimit(60), (req, res) => {
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required for Agora token generation.' });
+      return;
+    }
     const cfg = getRtcConfig();
-    const channel = String(req.query.channel ?? 'echoroom-demo');
-    const role = String(req.query.role ?? 'speaker');
+    const rawChannel = String(req.query.channel ?? 'echoroom-club-tech-ai').trim();
+    if (!VALID_AGORA_CHANNEL_RE.test(rawChannel)) {
+      res.status(400).json({ error: 'Unauthorized or invalid channel name.' });
+      return;
+    }
+    const channel = rawChannel.slice(0, 64);
+    const roleParam = req.query.role === 'observer' ? 'observer' : 'speaker';
+    // Server-controlled UID (never blindly trust arbitrary negative/out-of-range UIDs)
+    const uid = Math.floor(100_000 + Math.random() * 899_999);
 
-    if (cfg.rtcMode === 'SIM') {
+    if (!cfg.agoraConfigured || !cfg.agoraAppId || !process.env.AGORA_APP_CERTIFICATE?.trim()) {
       res.json({
         mode: 'SIM',
         channel,
-        role,
+        role: roleParam,
+        uid,
         token: null,
+        placeholder: true,
         message: 'Running in deterministic SIM mode (no Agora credentials required).',
       });
       return;
     }
 
-    const expiresAt = Math.floor(Date.now() / 1000) + 3600;
-    const signature = crypto
-      .createHmac('sha256', process.env.AGORA_APP_CERTIFICATE!)
-      .update(`${process.env.AGORA_APP_ID}:${channel}:${role}:${expiresAt}`)
-      .digest('hex');
+    try {
+      const appId = cfg.agoraAppId;
+      const appCertificate = process.env.AGORA_APP_CERTIFICATE!.trim();
+      const rtcRole = roleParam === 'observer' ? RtcRole.SUBSCRIBER : RtcRole.PUBLISHER;
+      const expireSeconds = 3600;
+      const expiresAt = Math.floor(Date.now() / 1000) + expireSeconds;
 
-    res.json({
-      mode: 'LIVE',
-      channel,
-      role,
-      appId: cfg.agoraAppId,
-      expiresAt,
-      token: `${expiresAt}.${signature}`,
-    });
+      const token = RtcTokenBuilder.buildTokenWithUid(
+        appId,
+        appCertificate,
+        channel,
+        uid,
+        rtcRole,
+        expireSeconds,
+        expireSeconds,
+      );
+
+      res.json({
+        mode: 'LIVE',
+        channel,
+        role: roleParam,
+        uid,
+        appId,
+        expiresAt,
+        token,
+        placeholder: false,
+      });
+    } catch (err) {
+      console.warn('[rtc] Failed to build Agora token:', err instanceof Error ? err.message.slice(0, 80) : 'unknown');
+      res.status(500).json({
+        mode: 'SIM',
+        channel,
+        role: roleParam,
+        token: null,
+        placeholder: true,
+        error: 'Unable to generate Agora RTC token — check server credentials.',
+      });
+    }
   });
 
   app.get('/api/clubs', (_req, res) => {
@@ -195,7 +710,12 @@ export function createApp() {
 
   app.post('/api/clubs/:roomId/action', (req, res) => {
     const { roomId } = req.params;
-    const { type, participantId, text, senderId, senderName, word, meaning, example } = req.body ?? {};
+    const parsed = clubActionSchema.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid club action', details: parsed.error.flatten() });
+      return;
+    }
+    const { type, participantId, text, senderId, senderName, word, meaning, example } = parsed.data;
     const script = (clubScripts as { id: string; powerCards: { word: string; meaning: string; example: string }[]; lightningPrompt: string; kudosTemplates: string[] }[]).find(
       (r) => r.id === roomId,
     );
@@ -341,12 +861,26 @@ export function createApp() {
     res.json({ room: updated });
   });
 
-  app.get('/api/progress', (_req, res) => {
-    res.json(store.getProgress());
+  app.get('/api/progress', (req, res) => {
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const scopeUserId = isStrictAuthMode() ? req.authUser!.id : undefined;
+    res.json(store.getProgress(scopeUserId));
   });
 
   app.post('/api/homework/:id/complete', (req, res) => {
-    const result = store.completeHomework(req.params.id);
+    if (isStrictAuthMode() && !req.authUser) {
+      res.status(401).json({ error: 'Authentication required' });
+      return;
+    }
+    const ownerUserId = isStrictAuthMode() ? req.authUser!.id : undefined;
+    const result = store.completeHomework(req.params.id, ownerUserId);
+    if (result === 'FORBIDDEN') {
+      res.status(403).json({ error: 'Forbidden: homework belongs to another learner.' });
+      return;
+    }
     if (!result) {
       res.status(404).json({ error: 'Homework drill not found' });
       return;
@@ -354,10 +888,44 @@ export function createApp() {
     res.json(result);
   });
 
+  // Safe global error handler — never leaks stack traces or secrets to clients
+  app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const reqId = res.getHeader('X-Request-Id');
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        reqId,
+        error: err.message?.slice(0, 160) || 'Unhandled server error',
+      }),
+    );
+    if (res.headersSent) return;
+    res.status(500).json({ error: 'Internal server error', requestId: reqId ?? null });
+  });
+
   return app;
 }
 
 async function startServer() {
+  // Automatically apply versioned PostgreSQL migrations on startup when DATABASE_URL is set.
+  // Essential for Render Free tier (which has no interactive SSH shell).
+  if (isPostgresConfigured()) {
+    try {
+      const mig = await runMigrations();
+      console.log(JSON.stringify({ level: 'info', event: 'migrations_ready', ...mig }));
+    } catch (err) {
+      console.error(
+        JSON.stringify({
+          level: 'error',
+          event: 'migrations_failed',
+          error: err instanceof Error ? err.message.slice(0, 160) : 'Migration error',
+        }),
+      );
+      if (process.env.NODE_ENV === 'production') {
+        process.exit(1);
+      }
+    }
+  }
+
   const app = createApp();
   const isProd = process.env.NODE_ENV === 'production';
 
@@ -382,9 +950,32 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`EchoRoom server listening on http://localhost:${PORT} (${getRtcConfig().rtcMode} mode)`);
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    const cfg = getRtcConfig();
+    console.log(
+      JSON.stringify({
+        level: 'info',
+        event: 'server_started',
+        port: PORT,
+        nodeEnv: process.env.NODE_ENV || 'development',
+        aiMode: cfg.aiMode,
+        agoraConfigured: cfg.agoraConfigured,
+        storageMode: 'local_json_ephemeral',
+        deploymentTier: 'demo_only',
+      }),
+    );
   });
+
+  const shutdown = (signal: string) => {
+    console.log(JSON.stringify({ level: 'info', event: 'server_shutdown', signal }));
+    server.close(() => {
+      void closePool().finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(1), 5000).unref();
+  };
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {

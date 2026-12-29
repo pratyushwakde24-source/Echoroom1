@@ -1,0 +1,9 @@
+# EchoRoom — Remaining Limitations & Future Work
+
+1. **Real Agora Live Voice Transport:** `agora-rtc-sdk-ng` and `agora-token` are not installed. `AgoraRTCClient` currently delegates to `SimRTCClient` and honestly reports `mode: 'SIM'`. Wire the real SDK and `RtcTokenBuilder` to enable true multi-user live WebRTC audio.
+2. **Acoustic Phoneme Alignment:** The Pronunciation Lab compares recognized speech text against target words and common substitution heuristics (clearly labeled `TRANSCRIPT-DERIVED ESTIMATE`). Integrating a true forced-alignment or acoustic GOP engine (e.g., Azure Speech Pronunciation Assessment or Wav2Vec2) is needed for genuine phoneme-level acoustics.
+3. **Optional Gemini AI Upgrade:** `src/server/ai.ts` supports `@google/genai` when `GEMINI_API_KEY` is provided and `DEMO_MODE !== 'mock'`, but was not live-tested here because no key is configured. Deterministic branching trees cover all 6 scenarios reliably.
+4. **Authentication & Multi-User Storage:** Currently a single-learner demo store (`data/echoroom.db.json`, seeded as `Minh`). Production requires authentication, RBAC (learner vs teacher), and a real database (Postgres/SQLite).
+5. **Bundle Code-Splitting:** `dist/assets/index-*.js` is ~1.0 MB (single chunk warning from Vite due to Recharts + Framer Motion). Adding route-level `React.lazy` or chunk splitting will trim initial load time.
+6. **Sub-486px Mobile Emulation:** Desktop Chrome enforced a `486px` minimum window width during `resize_page`; `scrollWidth === clientWidth` passed with zero overflow, and Tailwind responsive classes cover `360px`/`390px`, though an explicit headless Playwright `360x800` / `390x844` run is recommended prior to mobile launch.
+7. **Automated E2E Script:** Browser checks were executed interactively via Chrome DevTools MCP; adding a committed Playwright spec would automate regression checks in CI.

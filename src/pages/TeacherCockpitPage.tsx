@@ -18,6 +18,7 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
   const { pushToast } = useApp();
   const [room, setRoom] = useState<ClubRoom | null>(null);
   const [acting, setActing] = useState(false);
+  const [sseStatus, setSseStatus] = useState<'connecting' | 'connected' | 'reconnecting'>('connecting');
 
   useEffect(() => {
     fetch(`/api/clubs/${encodeURIComponent(roomId)}`)
@@ -28,8 +29,11 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
       .catch(() => {});
 
     const es = new EventSource(`/api/clubs/${encodeURIComponent(roomId)}/stream`);
+    es.addEventListener('connected', () => setSseStatus('connected'));
+    es.onerror = () => setSseStatus('reconnecting');
     es.addEventListener('room:updated', (evt) => {
       try {
+        setSseStatus('connected');
         const data = JSON.parse((evt as MessageEvent).data) as { room: ClubRoom };
         setRoom(data.room);
       } catch {
@@ -83,9 +87,12 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
               Teacher Cockpit · {room.topic}
             </h1>
-            <p className="text-xs text-[#A9B8CF] font-mono mt-1">
-              Real-time SSE synced · {room.participants.length} learners ·{' '}
-              {room.breakoutActive ? 'Breakouts active (A / B)' : 'Main circle'}
+            <p className="text-xs text-[#A9B8CF] font-mono mt-1 flex flex-wrap items-center gap-2">
+              <span className={sseStatus === 'connected' ? 'text-[#2EC4B6] font-bold' : 'text-[#FFD166]'}>
+                ● SSE {sseStatus}
+              </span>
+              <span>· {room.participants.length} learners (simulated peers)</span>
+              <span>· {room.breakoutActive ? 'Breakouts active (A / B)' : 'Main circle'}</span>
             </p>
           </div>
 

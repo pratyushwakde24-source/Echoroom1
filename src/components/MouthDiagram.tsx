@@ -7,6 +7,19 @@ export function MouthDiagram({ type }: { type: MouthShapeType }) {
       className="w-full h-20 rounded-xl bg-[#FFF9F0] dark:bg-[#101828] border border-[#1A2E4A]/10 dark:border-white/10"
       aria-label={`Mouth articulation guide for ${type}`}
     >
+      <defs>
+        <marker
+          id="mouth-arrow"
+          viewBox="0 0 10 10"
+          refX="5"
+          refY="5"
+          markerWidth="5"
+          markerHeight="5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#2EC4B6" />
+        </marker>
+      </defs>
       {/* Mouth outline */}
       <path
         d={
@@ -48,7 +61,7 @@ export function MouthDiagram({ type }: { type: MouthShapeType }) {
       {type === 'final_stop' && (
         <>
           <path d="M44 46 Q60 34 76 46" fill="none" stroke="#FF6B6B" strokeWidth="5" strokeLinecap="round" />
-          <path d="M60 35 L60 22" stroke="#2EC4B6" strokeWidth="2.2" markerEnd="url(#arrow)" />
+          <path d="M60 35 L60 22" stroke="#2EC4B6" strokeWidth="2.2" markerEnd="url(#mouth-arrow)" />
           <text x="60" y="69" textAnchor="middle" fontSize="9" fill="#1E9E92" fontWeight="700">
             Crisp release airflow
           </text>

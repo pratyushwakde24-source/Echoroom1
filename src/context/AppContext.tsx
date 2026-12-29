@@ -11,6 +11,8 @@ interface ToastMessage {
 
 interface AppContextValue {
   config: AppConfig;
+  rtcActiveMode: 'SIM' | 'LIVE';
+  setRtcActiveMode: (mode: 'SIM' | 'LIVE') => void;
   user: UserProfile | null;
   progress: ProgressPayload | null;
   loading: boolean;
@@ -26,6 +28,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<AppConfig>({ rtcMode: 'SIM', aiMode: 'scripted' });
+  const [rtcActiveMode, setRtcActiveMode] = useState<'SIM' | 'LIVE'>('SIM');
   const [progress, setProgress] = useState<ProgressPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -100,6 +103,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     <AppContext.Provider
       value={{
         config,
+        rtcActiveMode,
+        setRtcActiveMode,
         user: progress?.user ?? null,
         progress,
         loading,

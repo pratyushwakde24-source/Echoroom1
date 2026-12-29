@@ -411,7 +411,18 @@ class EchoRoomStore {
       if (!fs.existsSync(DATA_DIR)) {
         fs.mkdirSync(DATA_DIR, { recursive: true });
       }
-      fs.writeFileSync(DB_PATH, JSON.stringify(next, null, 2), 'utf-8');
+      const payload = JSON.stringify(next, null, 2);
+      const tmpPath = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
+      fs.writeFileSync(tmpPath, payload, 'utf-8');
+      try {
+        fs.renameSync(tmpPath, DB_PATH);
+      } catch {
+        // Windows fallback if destination is briefly locked
+        fs.writeFileSync(DB_PATH, payload, 'utf-8');
+        if (fs.existsSync(tmpPath)) {
+          fs.unlinkSync(tmpPath);
+        }
+      }
     } catch {
       // keep in-memory state working even in read-only env
     }
@@ -429,11 +440,11 @@ class EchoRoomStore {
     return this.db.scenarios.find((s) => s.id === id || s.slug === id);
   }
 
-  createSession(params: { scenarioId: string; mode?: PracticeSession['mode'] }): PracticeSession {
+  createSession(params: { scenarioId: string; mode?: PracticeSession['mode']; userId?: string }): PracticeSession {
     const scenario = this.getScenario(params.scenarioId);
     const session: PracticeSession = {
       id: `sess-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      userId: this.db.user.id,
+      userId: params.userId ?? this.db.user.id,
       mode: params.mode ?? 'AI_TUTOR',
       scenarioId: params.scenarioId,
       scenarioTitle: scenario?.title ?? 'Free Speaking',
@@ -478,6 +489,7 @@ class EchoRoomStore {
     timelinePoints?: PracticeSession['timelinePoints'];
     customSummary?: string;
     keyFix?: PracticeSession['keyFix'];
+    customHomework?: Omit<HomeworkDrill, 'id' | 'userId' | 'sessionId' | 'completed'>[];
   }): { session: PracticeSession; newHomework: HomeworkDrill[]; unlockedBadges: string[] } {
     const session = this.getSession(params.sessionId);
     if (!session) {
@@ -550,17 +562,29 @@ class EchoRoomStore {
       unlockedNow.push('marathon-speaker');
     }
 
-    // Generate 3 fresh homework drills tied to this session
-    const newHomework: HomeworkDrill[] = homeworkTemplates.slice(0, 3).map((tpl, idx) => ({
-      id: `hw-${Date.now()}-${idx}`,
-      userId: this.db.user.id,
-      sessionId: session.id,
-      title: tpl.title,
-      type: tpl.type as HomeworkDrill['type'],
-      description: tpl.description,
-      content: tpl.content,
-      completed: false,
-    }));
+    // Generate 3 fresh homework drills tied to this session (Gemini personalized when available)
+    const newHomework: HomeworkDrill[] =
+      params.customHomework && params.customHomework.length > 0
+        ? params.customHomework.slice(0, 3).map((tpl, idx) => ({
+            id: `hw-${Date.now()}-${idx}`,
+            userId: this.db.user.id,
+            sessionId: session.id,
+            title: tpl.title,
+            type: tpl.type,
+            description: tpl.description,
+            content: tpl.content,
+            completed: false,
+          }))
+        : homeworkTemplates.slice(0, 3).map((tpl, idx) => ({
+            id: `hw-${Date.now()}-${idx}`,
+            userId: this.db.user.id,
+            sessionId: session.id,
+            title: tpl.title,
+            type: tpl.type as HomeworkDrill['type'],
+            description: tpl.description,
+            content: tpl.content,
+            completed: false,
+          }));
     // Prepend new drills while keeping completed ones for history
     this.db.homeworkDrills = [...newHomework, ...this.db.homeworkDrills].slice(0, 9);
 
@@ -596,9 +620,12 @@ class EchoRoomStore {
     return room;
   }
 
-  completeHomework(id: string): { drill: HomeworkDrill; user: UserProfile } | undefined {
+  completeHomework(id: string, ownerUserId?: string): { drill: HomeworkDrill; user: UserProfile } | 'FORBIDDEN' | undefined {
     const drill = this.db.homeworkDrills.find((d) => d.id === id);
     if (!drill) return undefined;
+    if (ownerUserId && drill.userId !== ownerUserId) {
+      return 'FORBIDDEN';
+    }
     if (!drill.completed) {
       drill.completed = true;
       drill.completedAt = new Date().toISOString();
@@ -619,9 +646,17 @@ class EchoRoomStore {
     }
   }
 
-  getProgress(): ProgressPayload {
+  getProgress(filterUserId?: string): ProgressPayload {
     const user = this.db.user;
-    const completedSessions = this.db.sessions.filter((s) => Boolean(s.endedAt));
+    const completedSessions = this.db.sessions.filter(
+      (s) => Boolean(s.endedAt) && (!filterUserId || s.userId === filterUserId),
+    );
+    const scopedHomework = filterUserId
+      ? this.db.homeworkDrills.filter((d) => d.userId === filterUserId)
+      : this.db.homeworkDrills;
+    const scopedPronunciation = filterUserId
+      ? this.db.pronunciationAttempts.filter((a) => a.userId === filterUserId)
+      : this.db.pronunciationAttempts;
     const currentIdx = CEFR_ORDER.indexOf(user.currentLevel);
     const nextLevel = CEFR_ORDER[Math.min(CEFR_ORDER.length - 1, currentIdx + 1)];
     const currentFloor = getMinutesThresholdForLevel(user.currentLevel);
@@ -640,7 +675,7 @@ class EchoRoomStore {
     ];
 
     const familyTotals = new Map<PhonemeFamily, { sum: number; count: number }>();
-    for (const att of this.db.pronunciationAttempts) {
+    for (const att of scopedPronunciation) {
       for (const ps of att.phonemeScores) {
         const prev = familyTotals.get(ps.family) ?? { sum: 0, count: 0 };
         prev.sum += ps.score;
@@ -670,8 +705,8 @@ class EchoRoomStore {
     return {
       user,
       sessions: completedSessions,
-      pronunciationAttempts: this.db.pronunciationAttempts,
-      homeworkDrills: this.db.homeworkDrills,
+      pronunciationAttempts: scopedPronunciation,
+      homeworkDrills: scopedHomework,
       soundProfile,
       minutesToNextLevel,
       nextLevel,
