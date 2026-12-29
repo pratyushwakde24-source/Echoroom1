@@ -186,7 +186,7 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
     return () => {
       active = false;
       stopSpeaking();
-      sttRef.current?.stop();
+      sttRef.current?.abort?.();
       setRtcActiveMode('SIM');
       void cleanupPromise.then((fn) => fn?.());
     };
@@ -258,7 +258,19 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
             tone: 'mint',
           });
         }
+      } else {
+        pushToast({
+          title: 'Could not save report',
+          subtitle: 'Please check your connection and try ending the session again.',
+          tone: 'coral',
+        });
       }
+    } catch {
+      pushToast({
+        title: 'Network interrupted',
+        subtitle: 'Your session is still open — click End Session once reconnected.',
+        tone: 'coral',
+      });
     } finally {
       setEnding(false);
     }
@@ -374,6 +386,9 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
             userMetrics: { wpm: turnWpm, fillerCount: totalFillersRef.current.length },
           }),
         });
+        if (!res.ok) {
+          throw new Error(`Tutor API returned HTTP ${res.status}`);
+        }
         const turn = (await res.json()) as TutorTurnResponse;
         if (turn.source) setLastAiSource(turn.source);
         const aiText = [turn.reply, turn.followUpQuestion].filter(Boolean).join(' ');
@@ -422,6 +437,13 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
             },
           });
         }
+      } catch {
+        setMicWarning('Connection interrupted — your last answer is saved. Try speaking again or tap a reply chip.');
+        pushToast({
+          title: 'Coach reply interrupted',
+          subtitle: 'Network or AI timeout occurred. Try sending your turn again.',
+          tone: 'coral',
+        });
       } finally {
         setIsThinking(false);
       }

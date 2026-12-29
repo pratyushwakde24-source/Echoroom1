@@ -51,6 +51,7 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
   const rtcRef = useRef<IRTCClient | null>(null);
   const sttRef = useRef<ReturnType<typeof createSttController> | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+  const peerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     fetch(`/api/clubs/${encodeURIComponent(roomId)}`)
@@ -115,6 +116,10 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
 
     return () => {
       es.close();
+      if (peerTimerRef.current) {
+        clearTimeout(peerTimerRef.current);
+        peerTimerRef.current = null;
+      }
       unsubMode();
       unsubJoin();
       unsubLeave();
@@ -122,7 +127,7 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
       setRtcActiveMode('SIM');
       void rtcClient.leave();
       stopSpeaking();
-      sttRef.current?.stop();
+      sttRef.current?.abort?.();
     };
   }, [roomId, pushToast, config.rtcMode, config.agoraConfigured, config.agoraAppId, setRtcActiveMode]);
 
@@ -158,7 +163,9 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
     const simMembers = room.participants.filter((p) => p.isSimulated);
     const peer = simMembers[room.messages.length % simMembers.length];
     if (peer) {
-      setTimeout(() => {
+      if (peerTimerRef.current) clearTimeout(peerTimerRef.current);
+      peerTimerRef.current = setTimeout(() => {
+        peerTimerRef.current = null;
         setActiveSpeakerId(peer.id);
         const peerText = peer.lastLine
           ? `Love that thought, Minh! ${peer.name === 'Tomas' ? 'Thanks for pulling me in — I agree human feedback keeps us motivated.' : peer.lastLine}`

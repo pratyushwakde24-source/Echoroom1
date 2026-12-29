@@ -70,6 +70,7 @@ export class AgoraRTCClient implements IRTCClient {
   }
 
   private setModeState(mode: 'SIM' | 'LIVE', state: AgoraConnectionState): void {
+    if (this._mode === mode && this._state === state) return;
     this._mode = mode;
     this._state = state;
     this.modeListeners.forEach((cb) => cb(mode, state));
@@ -82,6 +83,9 @@ export class AgoraRTCClient implements IRTCClient {
   }
 
   async join(channel: string, role: RTCRole): Promise<void> {
+    if (this.agoraClient) {
+      await this.cleanupAgoraClient();
+    }
     this.channel = channel;
     this.setModeState('SIM', 'connecting');
 

@@ -36,6 +36,7 @@ export function isSttSupported(): boolean {
 export interface SttController {
   start: () => boolean;
   stop: () => void;
+  abort?: () => void;
 }
 
 export function createSttController(callbacks: {
@@ -46,6 +47,7 @@ export function createSttController(callbacks: {
 }): SttController {
   let recognition: SpeechRecognitionLike | null = null;
   let finalBuffer = '';
+  let aborted = false;
 
   return {
     start() {
@@ -55,6 +57,7 @@ export function createSttController(callbacks: {
         return false;
       }
       try {
+        aborted = false;
         recognition = new Ctor();
         recognition.lang = 'en-US';
         recognition.continuous = true;
@@ -62,6 +65,7 @@ export function createSttController(callbacks: {
         finalBuffer = '';
 
         recognition.onresult = (event) => {
+          if (aborted) return;
           let interim = '';
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const res = event.results[i];
@@ -77,17 +81,25 @@ export function createSttController(callbacks: {
         };
 
         recognition.onerror = (event) => {
+          if (aborted) return;
           const msg =
-            event.error === 'not-allowed'
+            event.error === 'not-allowed' || event.error === 'service-not-allowed'
               ? 'Microphone permission denied — tap any reply chip below to keep practicing smoothly!'
-              : `Mic error (${event.error}) — tap-to-speak chips are ready.`;
+              : event.error === 'no-speech'
+                ? 'No speech detected — tap the mic again or choose a reply chip below.'
+                : event.error === 'audio-capture'
+                  ? 'No microphone detected — you can type or tap a reply chip below.'
+                  : event.error === 'network'
+                    ? 'Speech recognition network error — check connection or use tap-to-speak chips.'
+                    : `Mic error (${event.error}) — tap-to-speak chips are ready.`;
           callbacks.onError(msg);
         };
 
         recognition.onend = () => {
           const cleaned = finalBuffer.trim();
-          if (cleaned) callbacks.onFinal(cleaned);
-          callbacks.onEnd();
+          finalBuffer = '';
+          if (!aborted && cleaned) callbacks.onFinal(cleaned);
+          if (!aborted) callbacks.onEnd();
         };
 
         recognition.start();
@@ -104,6 +116,21 @@ export function createSttController(callbacks: {
         } catch {
           // ignore
         }
+      }
+    },
+    abort() {
+      aborted = true;
+      finalBuffer = '';
+      if (recognition) {
+        try {
+          recognition.onresult = null;
+          recognition.onerror = null;
+          recognition.onend = null;
+          recognition.stop();
+        } catch {
+          // ignore
+        }
+        recognition = null;
       }
     },
   };
