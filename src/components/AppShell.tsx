@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ChevronRight,
   Flame,
@@ -75,6 +75,24 @@ export function AppShell({
   const { pathname } = useRouter();
   const { config, rtcActiveMode, user, darkMode, toggleDarkMode, toasts, dismissToast } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Lock background scroll only while mobile drawer is open, and always restore cleanly
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (menuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
   const xpInfo = user ? getXpLevel(user.xp) : { level: 1, progressPct: 0 };
   const isLanding = pathname === '/';
@@ -236,7 +254,7 @@ export function AppShell({
     >
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col w-64 shrink-0 border-r sticky top-0 h-screen ${
+        className={`hidden lg:flex flex-col w-64 shrink-0 border-r sticky top-0 self-start h-screen h-dvh ${
           isCockpit
             ? 'bg-[#0D1422] border-white/10'
             : 'bg-white dark:bg-[#0D1422] border-[#ECE8E1] dark:border-white/10'
@@ -476,7 +494,7 @@ export function AppShell({
           )}
         </AnimatePresence>
 
-        <main className="flex-1 min-w-0">{children}</main>
+        <main className="flex-1 min-w-0 pb-8">{children}</main>
       </div>
 
       {/* Toasts */}

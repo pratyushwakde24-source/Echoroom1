@@ -16,7 +16,7 @@ interface AuthMeUser {
 
 export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'reset' | 'settings' }) {
   const { navigate } = useRouter();
-  const { pushToast } = useApp();
+  const { pushToast, refreshProgress } = useApp();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -67,8 +67,9 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 're
         return;
       }
       setAuthUser(data.user);
+      await refreshProgress();
       pushToast({ title: `Welcome back, ${data.user.name}!`, subtitle: 'Signed in with HttpOnly session cookie.', tone: 'mint' });
-      navigate('/settings');
+      navigate('/progress');
     } finally {
       setBusy(false);
     }
@@ -157,6 +158,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 're
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     setAuthUser(null);
+    await refreshProgress();
     pushToast({ title: 'Signed out', subtitle: 'Your server-side session was revoked.', tone: 'violet' });
     navigate('/login');
   };

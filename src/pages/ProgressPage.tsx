@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Award, ArrowRight, CheckCircle2, Flame, Mic, Sparkles, Target, Users, Volume2, Zap } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Award, ArrowRight, CheckCircle2, Flame, Mic, RefreshCw, ShieldCheck, Sparkles, Target, Users, Volume2, Zap } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -35,30 +35,123 @@ function BadgeIcon({ icon }: { icon: BadgeDef['icon'] }) {
 }
 
 export function ProgressPage() {
-  const { progress, refreshProgress, pushToast } = useApp();
+  const { progress, progressStatus, progressError, refreshProgress, pushToast } = useApp();
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [showAllDrills, setShowAllDrills] = useState(false);
 
+  const trendData = useMemo(() => {
+    if (!progress) return [];
+    return [...progress.sessions]
+      .slice(0, 10)
+      .reverse()
+      .map((s, idx) => ({
+        label: s.scenarioTitle.split(' ')[0] || `S${idx + 1}`,
+        fluency: s.fluencyScore,
+        fillers: s.fillerCount,
+        minutes: Math.max(1, Math.round(s.durationSec / 60)),
+      }));
+  }, [progress]);
+
+  if (!progress && progressStatus === 'unauthorized') {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+        <div className="surface-card rounded-3xl p-8 sm:p-10 text-center space-y-5">
+          <div className="w-14 h-14 rounded-2xl bg-[#8B7CF6]/12 text-[#8B7CF6] flex items-center justify-center mx-auto">
+            <ShieldCheck className="w-7 h-7" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#182A43] dark:text-white tracking-tight">
+              Sign in to view your Dashboard
+            </h1>
+            <p className="text-sm text-[#7C8798] dark:text-[#9FB0C8] max-w-md mx-auto leading-relaxed">
+              Your speaking history, CEFR readiness, streak, and personalized homework drills are saved privately to your account.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              href="/login"
+              className="px-6 py-3 rounded-2xl bg-[#FF6B61] hover:bg-[#EF554F] text-white font-bold text-sm shadow-sm transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              href="/register"
+              className="px-6 py-3 rounded-2xl bg-[#F5F0E8] dark:bg-[#1E2C45] hover:bg-[#ECE8E1] dark:hover:bg-[#263450] text-[#182A43] dark:text-white font-bold text-sm transition-colors"
+            >
+              Create account
+            </Link>
+            <Link
+              href="/practice"
+              className="px-5 py-3 rounded-2xl text-[#36C9A5] hover:underline font-bold text-sm"
+            >
+              Explore speaking rooms →
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!progress && progressStatus === 'error') {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+        <div className="surface-card rounded-3xl p-8 sm:p-10 text-center space-y-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#FF6B61]/12 text-[#FF6B61] flex items-center justify-center mx-auto">
+            <RefreshCw className="w-6 h-6" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-[#182A43] dark:text-white">
+            Dashboard couldn’t load yet
+          </h1>
+          <p className="text-sm text-[#7C8798] dark:text-[#9FB0C8] max-w-md mx-auto leading-relaxed">
+            {progressError || 'Please check your connection and try again.'}
+          </p>
+          <div className="pt-2 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void refreshProgress()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF6B61] hover:bg-[#EF554F] text-white font-bold text-sm transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" /> Retry now
+            </button>
+            <Link
+              href="/practice"
+              className="px-5 py-2.5 rounded-xl bg-[#F5F0E8] dark:bg-[#1E2C45] text-[#182A43] dark:text-white font-bold text-sm"
+            >
+              Go to AI Rooms
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!progress) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-        <div className="h-44 rounded-3xl skeleton" />
-        <div className="h-72 rounded-3xl skeleton" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6" aria-busy="true" aria-label="Loading dashboard">
+        <div className="surface-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row justify-between gap-6">
+          <div className="space-y-3 flex-1">
+            <div className="h-4 w-36 rounded-full skeleton" />
+            <div className="h-9 w-64 max-w-full rounded-xl skeleton" />
+            <div className="flex flex-wrap gap-3 pt-1">
+              <div className="h-8 w-28 rounded-xl skeleton" />
+              <div className="h-8 w-32 rounded-xl skeleton" />
+              <div className="h-8 w-24 rounded-xl skeleton" />
+            </div>
+          </div>
+          <div className="lg:w-80 space-y-3">
+            <div className="h-5 w-full rounded-lg skeleton" />
+            <div className="h-3 w-full rounded-full skeleton" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 h-40 rounded-3xl skeleton" />
+          <div className="lg:col-span-5 h-40 rounded-3xl skeleton" />
+        </div>
       </div>
     );
   }
 
   const { user, sessions, homeworkDrills, badges, minutesToNextLevel, nextLevel, levelProgressPct } = progress;
-
-  const trendData = [...sessions]
-    .slice(0, 10)
-    .reverse()
-    .map((s, idx) => ({
-      label: s.scenarioTitle.split(' ')[0] || `S${idx + 1}`,
-      fluency: s.fluencyScore,
-      fillers: s.fillerCount,
-      minutes: Math.max(1, Math.round(s.durationSec / 60)),
-    }));
 
   const completeDrill = async (drillId: string, title: string) => {
     setCompletingId(drillId);

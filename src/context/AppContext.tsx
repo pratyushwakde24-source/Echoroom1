@@ -1,6 +1,10 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { AppConfig, ProgressPayload, UserProfile } from '../types/echoroom.ts';
 import { getXpLevel } from '../lib/gamification.ts';
+
+export type ProgressStatus = 'loading' | 'ready' | 'unauthorized' | 'error';
+
+const PROGRESS_TIMEOUT_MS = 12_000;
 
 interface ToastMessage {
   id: string;
@@ -15,6 +19,8 @@ interface AppContextValue {
   setRtcActiveMode: (mode: 'SIM' | 'LIVE') => void;
   user: UserProfile | null;
   progress: ProgressPayload | null;
+  progressStatus: ProgressStatus;
+  progressError: string | null;
   loading: boolean;
   darkMode: boolean;
   toggleDarkMode: () => void;
@@ -30,7 +36,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<AppConfig>({ rtcMode: 'SIM', aiMode: 'scripted' });
   const [rtcActiveMode, setRtcActiveMode] = useState<'SIM' | 'LIVE'>('SIM');
   const [progress, setProgress] = useState<ProgressPayload | null>(null);
+  const [progressStatus, setProgressStatus] = useState<ProgressStatus>('loading');
+  const [progressError, setProgressError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const inFlightRef = useRef<Promise<void> | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem('echoroom-theme') === 'dark';
@@ -62,35 +71,76 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshProgress = useCallback(async () => {
-    try {
-      const res = await fetch('/api/progress');
-      if (!res.ok) return;
-      const data = (await res.json()) as ProgressPayload;
-      setProgress((prev) => {
-        if (prev?.user) {
-          const prevLv = getXpLevel(prev.user.xp).level;
-          const nextLv = getXpLevel(data.user.xp).level;
-          if (nextLv > prevLv) {
-            pushToast({
-              title: `Level ${nextLv} unlocked!`,
-              subtitle: `You crossed ${data.user.xp.toLocaleString()} XP — momentum is flying.`,
-              tone: 'violet',
-            });
-          }
-        }
-        return data;
-      });
-    } catch {
-      // keep existing state
-    } finally {
-      setLoading(false);
+    if (inFlightRef.current) {
+      return inFlightRef.current;
     }
+
+    const task = (async () => {
+      setLoading(true);
+      setProgress((prev) => {
+        if (!prev) setProgressStatus('loading');
+        return prev;
+      });
+      setProgressError(null);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), PROGRESS_TIMEOUT_MS);
+
+      try {
+        const res = await fetch('/api/progress', { signal: controller.signal });
+        if (res.status === 401) {
+          setProgress(null);
+          setProgressStatus('unauthorized');
+          setProgressError(null);
+          return;
+        }
+        if (!res.ok) {
+          setProgressStatus('error');
+          setProgressError(`Unable to load dashboard (HTTP ${res.status}). Please retry.`);
+          return;
+        }
+        const data = (await res.json()) as ProgressPayload;
+        setProgressStatus('ready');
+        setProgressError(null);
+        setProgress((prev) => {
+          if (prev?.user) {
+            const prevLv = getXpLevel(prev.user.xp).level;
+            const nextLv = getXpLevel(data.user.xp).level;
+            if (nextLv > prevLv) {
+              pushToast({
+                title: `Level ${nextLv} unlocked!`,
+                subtitle: `You crossed ${data.user.xp.toLocaleString()} XP — momentum is flying.`,
+                tone: 'violet',
+              });
+            }
+          }
+          return data;
+        });
+      } catch (err) {
+        const aborted = err instanceof DOMException && err.name === 'AbortError';
+        setProgressStatus('error');
+        setProgressError(
+          aborted
+            ? 'The server is taking longer than usual (it may be waking from sleep). Click retry to reconnect.'
+            : 'Network interruption while loading your dashboard. Please retry.',
+        );
+      } finally {
+        clearTimeout(timer);
+        setLoading(false);
+        inFlightRef.current = null;
+      }
+    })();
+
+    inFlightRef.current = task;
+    return task;
   }, [pushToast]);
 
   useEffect(() => {
     fetch('/api/config')
-      .then((r) => r.json())
-      .then((cfg: AppConfig) => setConfig(cfg))
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cfg: AppConfig | null) => {
+        if (cfg) setConfig(cfg);
+      })
       .catch(() => {});
     void refreshProgress();
   }, [refreshProgress]);
@@ -107,6 +157,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setRtcActiveMode,
         user: progress?.user ?? null,
         progress,
+        progressStatus,
+        progressError,
         loading,
         darkMode,
         toggleDarkMode,

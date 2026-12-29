@@ -55,13 +55,22 @@
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    scroll-behavior: smooth;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
   }
 
   body {
     background-color: var(--surface-bg);
     color: var(--text-primary);
-    overflow-x: hidden;
+    min-height: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   h1, h2, h3 {
