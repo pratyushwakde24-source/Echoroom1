@@ -15,6 +15,9 @@ import { useApp } from '../context/AppContext.tsx';
 import { Link } from '../lib/router.tsx';
 import { fireCelebrationConfetti } from '../lib/gamification.ts';
 import { speakText } from '../lib/voice/tts.ts';
+import { buildLearnerProfile } from '../lib/intelligence/analyzer.ts';
+import { estimateCefrFromSessions } from '../lib/intelligence/cefr.ts';
+import { generateAdaptiveExercises } from '../lib/intelligence/exercises.ts';
 import type { BadgeDef } from '../types/echoroom.ts';
 
 function BadgeIcon({ icon }: { icon: BadgeDef['icon'] }) {
@@ -50,6 +53,18 @@ export function ProgressPage() {
         fillers: s.fillerCount,
         minutes: Math.max(1, Math.round(s.durationSec / 60)),
       }));
+  }, [progress]);
+
+  const intelligence = useMemo(() => {
+    if (!progress) return null;
+    const cefr = estimateCefrFromSessions(progress.sessions);
+    const profile = buildLearnerProfile(
+      progress.sessions,
+      progress.pronunciationAttempts ?? [],
+      cefr.estimatedLevel,
+    );
+    const exercises = generateAdaptiveExercises(profile);
+    return { cefr, profile, exercises };
   }, [progress]);
 
   if (!progress && progressStatus === 'unauthorized') {
@@ -314,6 +329,62 @@ export function ProgressPage() {
           ))}
         </div>
       </section>
+
+      {/* Phase 19: AI Fluency Intelligence & Adaptive Exercises */}
+      {intelligence && (
+        <section className="surface-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8B7CF6]/15 text-[#5B4BC4] dark:text-[#C4BCFF] font-mono text-[10px] font-bold uppercase">
+                  <Sparkles className="w-3 h-3" /> Weekly Coach Summary
+                </span>
+                <span className="px-2 py-0.5 rounded bg-[#FFD166]/20 text-[#92400E] dark:text-[#FFD166] font-mono text-[10px] font-bold uppercase">
+                  AI-estimated CEFR · {intelligence.cefr.confidence} confidence
+                </span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-[#182A43] dark:text-white">
+                Your speaking intelligence
+              </h2>
+              <p className="text-sm text-[#4D617D] dark:text-[#A9B8CF] leading-relaxed">
+                {intelligence.profile.weeklySummary}
+              </p>
+              <p className="text-[11px] text-[#7C8798] dark:text-[#9FB0C8]">
+                {intelligence.cefr.disclaimer} ({intelligence.cefr.sampleCount} session{intelligence.cefr.sampleCount === 1 ? '' : 's'} analyzed)
+              </p>
+            </div>
+            <div className="shrink-0 rounded-2xl bg-[#FFF9F2] dark:bg-[#141E30] border border-[#ECE8E1] dark:border-white/10 px-5 py-4 text-center">
+              <p className="text-[10px] font-mono font-bold uppercase text-[#7C8798]">Est. Band</p>
+              <p className="font-mono text-3xl font-extrabold text-[#182A43] dark:text-white mt-0.5">
+                {intelligence.cefr.estimatedLevel}
+              </p>
+              <p className="text-[11px] font-mono text-[#36C9A5] font-bold">
+                {intelligence.cefr.overallScore}/100
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-[#ECE8E1] dark:border-white/10">
+            {intelligence.exercises.map((ex) => (
+              <Link
+                key={ex.id}
+                href={ex.href}
+                className="rounded-2xl bg-[#FFF9F2] dark:bg-[#141E30] border border-[#ECE8E1] dark:border-white/10 hover:border-[#36C9A5] p-5 flex flex-col justify-between gap-3 transition-colors"
+              >
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono font-bold uppercase">
+                    <span className="text-[#FF6B61]">{ex.type.replace('_', ' ')}</span>
+                    <span className="text-[#7C8798]">{ex.expectedDurationMin} min · {ex.difficulty}</span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-[#182A43] dark:text-white">{ex.title}</h3>
+                  <p className="text-xs text-[#7C8798] dark:text-[#9FB0C8] leading-relaxed">{ex.objective}</p>
+                </div>
+                <p className="text-[11px] font-medium text-[#36C9A5]">{ex.reason} →</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Homework Drills */}
       <section className="space-y-4">

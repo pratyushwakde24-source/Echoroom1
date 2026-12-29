@@ -14,7 +14,7 @@ export async function getPgProgressForUser(userId: string) {
     ),
     pool.query(
       `SELECT id, scenario_id, scenario_title, mode, started_at, ended_at,
-              duration_sec, wpm_avg, filler_count, pause_count, fluency_score, cefr_estimate
+              duration_sec, wpm_avg, filler_count, pause_count, longest_pause_sec, fluency_score, cefr_estimate
        FROM speaking_sessions
        WHERE user_id = $1 AND ended_at IS NOT NULL
        ORDER BY ended_at DESC
