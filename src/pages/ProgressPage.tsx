@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, CheckCircle2, Flame, Mic, Sparkles, Users, Volume2, Zap } from 'lucide-react';
+import { Award, ArrowRight, CheckCircle2, Flame, Mic, Sparkles, Target, Users, Volume2, Zap } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -78,51 +78,149 @@ export function ProgressPage() {
     }
   };
 
+  const latestSession = sessions[0] ?? null;
+  const recommendedScenarios = [
+    { id: 'job-interview', title: 'Job Interview', level: 'B2', desc: 'Answer STAR behavioral prompts with calm pace.' },
+    { id: 'salary-negotiation', title: 'Salary Negotiation', level: 'C1', desc: 'Hold firm on value without filler words.' },
+    { id: 'ielts-part-2', title: 'IELTS Part 2', level: 'B2', desc: 'Speak for two uninterrupted minutes smoothly.' },
+  ];
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
       {/* Header CEFR & Streak Card */}
-      <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 space-y-2">
-          <p className="text-xs font-mono font-bold text-[#8B7CF6]">
-            Personal Speaking Path · Includes seeded demo profile (Minh) + your live sessions
-          </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E4A] dark:text-white">
+      <div className="surface-card rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#36C9A5]/15 text-[#1E9E92] dark:text-[#36C9A5] font-mono text-[11px] font-bold uppercase tracking-wide">
+              Personal Workspace
+            </span>
+            <span className="text-[11px] font-mono text-[#7C8798] dark:text-[#9FB0C8]">
+              Includes seeded demo profile + your live sessions
+            </span>
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#182A43] dark:text-white tracking-tight">
             Keep rolling, {user.name}!
           </h1>
-          <div className="flex flex-wrap items-center gap-5 pt-2">
-            <div className="inline-flex items-center gap-2 font-mono text-lg font-bold tabular-nums text-[#E85555] dark:text-[#FF8C8C]">
-              <Flame className="w-6 h-6 animate-flame fill-[#FF6B6B]/30" />
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FF6B61]/10 font-mono text-sm font-bold tabular-nums text-[#EF554F] dark:text-[#FF8C8C]">
+              <Flame className="w-4 h-4 animate-flame fill-[#FF6B61]/30" />
               {user.streakDays} day streak
             </div>
-            <div className="font-mono text-lg font-bold tabular-nums text-[#1A2E4A] dark:text-white">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F0E8] dark:bg-[#1E2C45] font-mono text-sm font-bold tabular-nums text-[#182A43] dark:text-white">
               {user.totalSpeakingMinutes} speaking mins
             </div>
-            <div className="font-mono text-lg font-bold tabular-nums text-[#2EC4B6]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#36C9A5]/12 font-mono text-sm font-bold tabular-nums text-[#1E9E92] dark:text-[#36C9A5]">
               {user.xp.toLocaleString()} XP
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-6 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="badge-shine px-3.5 py-1.5 rounded-xl bg-[#1A2E4A] dark:bg-[#2EC4B6] text-white dark:text-[#101828] font-mono text-sm font-extrabold">
+        <div className="lg:col-span-5 space-y-3 rounded-2xl bg-[#FFF9F2] dark:bg-[#141E30] border border-[#ECE8E1] dark:border-white/10 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="badge-shine px-3 py-1 rounded-lg bg-[#182A43] dark:bg-[#36C9A5] text-white dark:text-[#101828] font-mono text-xs font-extrabold">
               {user.currentLevel} Speaker
             </div>
-            <span className="text-xs font-mono font-bold text-[#4D617D] dark:text-[#A9B8CF]">
-              {minutesToNextLevel} more mins to {nextLevel}
+            <span className="text-xs font-mono font-bold text-[#7C8798] dark:text-[#9FB0C8]">
+              {minutesToNextLevel} mins to {nextLevel}
             </span>
           </div>
-          <div className="h-3.5 rounded-full bg-[#F5EDE0] dark:bg-[#1E2C45] overflow-hidden">
+          <div className="h-3 rounded-full bg-[#ECE8E1] dark:bg-[#1E2C45] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#2EC4B6] to-[#8B7CF6] transition-all duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#36C9A5] to-[#8B7CF6] transition-all duration-500"
               style={{ width: `${levelProgressPct}%` }}
             />
           </div>
-          <p className="text-xs text-[#4D617D] dark:text-[#A9B8CF]">
-            At your current streak pace, you’ll hit {nextLevel} readiness smoothly.
+          <p className="text-xs text-[#7C8798] dark:text-[#9FB0C8]">
+            Goal: keep 100–150 WPM steady with fewer than 2 fillers per turn to reach {nextLevel}.
           </p>
         </div>
       </div>
+
+      {/* Continue Practicing + Daily Challenge */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 rounded-3xl bg-[#182A43] text-white p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-md">
+          <div className="space-y-2">
+            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#36C9A5]">
+              Continue Practicing
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              {latestSession ? latestSession.scenarioTitle : 'Jump into your next speaking room'}
+            </h2>
+            <p className="text-sm text-white/75 max-w-xl leading-relaxed">
+              {latestSession
+                ? `Last session fluency: ${latestSession.fluencyScore} (${latestSession.cefrEstimate}) · ${latestSession.wpmAvg} WPM · ${latestSession.fillerCount} fillers. Run another quick round to beat your personal best.`
+                : 'Practice real-world English with instant WPM, pause, and filler feedback powered by Gemini AI.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={latestSession ? `/practice/${latestSession.scenarioId}` : '/practice'}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-[#FF6B61] hover:bg-[#EF554F] text-white font-bold text-sm shadow-sm transition-colors"
+            >
+              <Mic className="w-4 h-4" />
+              {latestSession ? 'Resume scenario' : 'Start speaking'}
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/practice"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/18 text-white font-semibold text-sm transition-colors"
+            >
+              Browse all 6 rooms
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 surface-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FF6B61]">
+              <Target className="w-4 h-4" /> Daily Challenge
+            </div>
+            <h2 className="text-xl font-extrabold text-[#182A43] dark:text-white">
+              Zero-Filler 60-Second Sprint
+            </h2>
+            <p className="text-sm text-[#7C8798] dark:text-[#9FB0C8] leading-relaxed">
+              Answer one interview or club prompt between 100–150 WPM with zero “um” or “uh” fillers to earn +75 XP.
+            </p>
+          </div>
+          <div className="flex items-center justify-between pt-3 border-t border-[#ECE8E1] dark:border-white/10">
+            <span className="font-mono text-xs font-bold text-[#36C9A5]">+75 XP · ~2 mins</span>
+            <Link
+              href="/lab"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F5F0E8] dark:bg-[#1E2C45] hover:bg-[#ECE8E1] dark:hover:bg-[#263450] text-[#182A43] dark:text-white font-bold text-xs transition-colors"
+            >
+              Warm up in Lab <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Recommended Scenarios */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xl font-extrabold text-[#182A43] dark:text-white">Recommended next scenarios</h2>
+          <Link href="/practice" className="text-xs font-bold text-[#FF6B61] hover:underline">
+            View all
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {recommendedScenarios.map((sc) => (
+            <Link
+              key={sc.id}
+              href={`/practice/${sc.id}`}
+              className="surface-card surface-card-hover rounded-2xl p-5 flex items-center justify-between gap-4"
+            >
+              <div>
+                <span className="font-mono text-[10px] font-bold uppercase text-[#8B7CF6]">{sc.level}</span>
+                <h3 className="text-base font-extrabold text-[#182A43] dark:text-white mt-0.5">{sc.title}</h3>
+                <p className="text-xs text-[#7C8798] dark:text-[#9FB0C8] mt-1">{sc.desc}</p>
+              </div>
+              <span className="w-9 h-9 rounded-xl bg-[#F5F0E8] dark:bg-[#1E2C45] flex items-center justify-center shrink-0 text-[#182A43] dark:text-white">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Homework Drills */}
       <section className="space-y-4">
@@ -175,7 +273,7 @@ export function ProgressPage() {
                   type="button"
                   disabled={completingId === drill.id}
                   onClick={() => void completeDrill(drill.id, drill.title)}
-                  className="w-full py-2.5 rounded-xl bg-[#FF6B6B] hover:bg-[#E85555] text-white font-bold text-sm transition-colors"
+                  className="w-full py-2.5 rounded-xl bg-[#FF6B61] hover:bg-[#EF554F] text-white font-bold text-sm transition-colors"
                 >
                   {completingId === drill.id ? 'Saving...' : 'Mark complete'}
                 </button>
@@ -187,8 +285,8 @@ export function ProgressPage() {
 
       {/* Trend Charts */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm">
-          <h2 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white mb-4">Fluency score trend</h2>
+        <div className="surface-card rounded-3xl p-6">
+          <h2 className="text-lg font-extrabold text-[#182A43] dark:text-white mb-4">Fluency score trend</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
@@ -202,8 +300,8 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm">
-          <h2 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white mb-4">Filler trend per session</h2>
+        <div className="surface-card rounded-3xl p-6">
+          <h2 className="text-lg font-extrabold text-[#182A43] dark:text-white mb-4">Filler trend per session</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trendData}>
@@ -217,8 +315,8 @@ export function ProgressPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm">
-          <h2 className="text-lg font-extrabold text-[#1A2E4A] dark:text-white mb-4">Speaking time (mins)</h2>
+        <div className="surface-card rounded-3xl p-6">
+          <h2 className="text-lg font-extrabold text-[#182A43] dark:text-white mb-4">Speaking time (mins)</h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trendData}>

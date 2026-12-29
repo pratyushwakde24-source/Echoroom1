@@ -5,14 +5,18 @@
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-cream: #FFF9F0;
-  --color-cream-soft: #F6EFE3;
-  --color-ink: #1A2E4A;
-  --color-ink-muted: #52657F;
-  --color-coral: #FF6B6B;
-  --color-coral-deep: #E85555;
-  --color-mint: #2EC4B6;
-  --color-mint-deep: #1E9E92;
+  /* Phase 17 Unified Design System Tokens */
+  --color-cream: #FFF9F2;
+  --color-cream-soft: #F5F0E8;
+  --color-surface: #FFFFFF;
+  --color-border-soft: #ECE8E1;
+  --color-ink: #202B3C;
+  --color-navy-deep: #182A43;
+  --color-ink-muted: #7C8798;
+  --color-coral: #FF6B61;
+  --color-coral-deep: #EF554F;
+  --color-mint: #36C9A5;
+  --color-mint-deep: #24A888;
   --color-sunflower: #FFD166;
   --color-violet: #8B7CF6;
   --color-navy: #101828;
@@ -22,22 +26,26 @@
 
 :root {
   color-scheme: light;
-  --surface-bg: #FFF9F0;
+  --surface-bg: #FFF9F2;
+  --surface-secondary: #F5F0E8;
   --surface-card: #FFFFFF;
-  --surface-muted: #F5EDE0;
-  --surface-border: rgba(26, 46, 74, 0.09);
-  --text-primary: #1A2E4A;
-  --text-secondary: #4D617D;
+  --surface-border: #ECE8E1;
+  --text-primary: #202B3C;
+  --text-secondary: #7C8798;
+  --shadow-card: 0 1px 2px rgba(24, 42, 67, 0.04), 0 8px 24px -12px rgba(24, 42, 67, 0.08);
+  --shadow-elevated: 0 2px 4px rgba(24, 42, 67, 0.04), 0 18px 40px -16px rgba(24, 42, 67, 0.14);
 }
 
 .dark {
   color-scheme: dark;
   --surface-bg: #101828;
+  --surface-secondary: #162033;
   --surface-card: #182338;
-  --surface-muted: #1E2C45;
-  --surface-border: rgba(255, 255, 255, 0.1);
+  --surface-border: rgba(255, 255, 255, 0.09);
   --text-primary: #F8FAFC;
-  --text-secondary: #A9B8CF;
+  --text-secondary: #9FB0C8;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 28px -14px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 2px 6px rgba(0, 0, 0, 0.3), 0 20px 44px -16px rgba(0, 0, 0, 0.55);
 }
 
 @layer base {
@@ -58,10 +66,20 @@
 
   h1, h2, h3 {
     text-wrap: balance;
+    letter-spacing: -0.02em;
   }
 
   button, a {
     cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #36C9A5;
+    outline-offset: 2px;
   }
 }
 
@@ -69,14 +87,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+.surface-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-card-hover {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.surface-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-elevated);
+}
+
 @keyframes orb-breathe {
   0%, 100% {
     transform: scale(1);
-    opacity: 0.94;
+    opacity: 0.95;
   }
   50% {
-    transform: scale(1.06);
+    transform: scale(1.055);
     opacity: 1;
+  }
+}
+
+@keyframes orb-ring-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
   }
 }
 
@@ -108,7 +152,11 @@
 }
 
 .animate-orb-breathe {
-  animation: orb-breathe 4.4s ease-in-out infinite;
+  animation: orb-breathe 4.2s ease-in-out infinite;
+}
+
+.animate-orb-ring {
+  animation: orb-ring-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .animate-flame {
@@ -125,22 +173,26 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
   animation: shine-sweep 4.5s ease-in-out infinite;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-muted) 25%, rgba(255, 255, 255, 0.45) 50%, var(--surface-muted) 75%);
+  background: linear-gradient(90deg, var(--surface-secondary) 25%, rgba(255, 255, 255, 0.55) 50%, var(--surface-secondary) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-orb-breathe,
+  .animate-orb-ring,
   .animate-flame,
   .badge-shine::after,
   .skeleton {
     animation: none !important;
+  }
+  .surface-card-hover:hover {
+    transform: none;
   }
   html {
     scroll-behavior: auto;

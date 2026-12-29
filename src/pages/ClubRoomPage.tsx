@@ -211,10 +211,10 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
         key={p.id}
         className={`rounded-2xl bg-white dark:bg-[#182338] border p-4 flex flex-col items-center text-center transition-all ${
           isSpeaking
-            ? 'border-[#2EC4B6] ring-4 ring-[#2EC4B6]/25 shadow-md'
+            ? 'border-[#36C9A5] ring-4 ring-[#36C9A5]/25 shadow-md'
             : p.silentSec >= 60
-              ? 'border-[#FF6B6B]/60'
-              : 'border-[#1A2E4A]/10 dark:border-white/10'
+              ? 'border-[#FF6B61]/60'
+              : 'border-[#ECE8E1] dark:border-white/10'
         }`}
       >
         <div
@@ -426,8 +426,8 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
                 type="button"
                 onClick={toggleMic}
                 aria-label="Toggle microphone"
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 ${
-                  listening ? 'bg-[#E85555] ring-4 ring-[#FF6B6B]/30' : 'bg-[#1A2E4A] dark:bg-[#FF6B6B]'
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm transition-all ${
+                  listening ? 'bg-[#EF554F] ring-4 ring-[#FF6B61]/30' : 'bg-[#FF6B61] hover:bg-[#EF554F]'
                 }`}
               >
                 {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -445,12 +445,12 @@ export function ClubRoomPage({ roomId }: { roomId: string }) {
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Share your take with the circle..."
-                  className="flex-1 h-12 px-4 rounded-2xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/12 dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
+                  className="flex-1 h-12 px-4 rounded-2xl bg-white dark:bg-[#182338] border border-[#ECE8E1] dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
                 />
                 <button
                   type="submit"
                   disabled={!draft.trim()}
-                  className="h-12 px-5 rounded-2xl bg-[#2EC4B6] hover:bg-[#1E9E92] disabled:opacity-40 text-white font-bold text-sm inline-flex items-center gap-1.5"
+                  className="h-12 px-5 rounded-2xl bg-[#36C9A5] hover:bg-[#2AB391] disabled:opacity-40 text-white font-bold text-sm inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Send className="w-4 h-4" /> Send
                 </button>

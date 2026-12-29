@@ -18,6 +18,50 @@ import { useApp } from '../context/AppContext.tsx';
 import { fireCelebrationConfetti } from '../lib/gamification.ts';
 import type { PronunciationAttempt } from '../types/echoroom.ts';
 
+function RadarLabelTick({
+  x,
+  y,
+  textAnchor,
+  payload,
+}: {
+  x?: number | string;
+  y?: number | string;
+  textAnchor?: string;
+  payload?: { value?: string };
+}) {
+  const raw = String(payload?.value ?? '');
+  const lines: string[] = (() => {
+    if (raw === 'Interdental /θ/ /ð/') return ['Interdental', '/θ/ /ð/'];
+    if (raw === 'Final Consonants') return ['Final', 'Consonants'];
+    if (raw === 'Liquids /r/ /l/') return ['Liquids', '/r/ /l/'];
+    if (raw === 'Vowel Length') return ['Vowel', 'Length'];
+    if (raw === 'Word Stress') return ['Word', 'Stress'];
+    return [raw];
+  })();
+  const numX = Number(x ?? 0);
+  const numY = Number(y ?? 0);
+  const anchor = (textAnchor === 'start' || textAnchor === 'end' || textAnchor === 'middle'
+    ? textAnchor
+    : 'middle') as 'start' | 'end' | 'middle';
+
+  return (
+    <text
+      x={numX}
+      y={numY}
+      textAnchor={anchor}
+      fill="#64748B"
+      fontSize={10.5}
+      fontWeight={600}
+    >
+      {lines.map((line, i) => (
+        <tspan key={line} x={numX} dy={i === 0 ? (lines.length > 1 ? -4 : 3) : 12}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
 export function PronunciationLabPage() {
   const { progress, refreshProgress, pushToast } = useApp();
   const [index, setIndex] = useState(0);
@@ -118,10 +162,13 @@ export function PronunciationLabPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E4A] dark:text-white">
+          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#36C9A5] mb-1.5">
+            Phoneme &amp; Rhythm Studio
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#182A43] dark:text-white">
             Pronunciation Lab
           </h1>
-          <p className="text-[#4D617D] dark:text-[#A9B8CF] mt-2 max-w-2xl">
+          <p className="text-[#7C8798] dark:text-[#9FB0C8] mt-2 max-w-2xl">
             Targeted drills for Vietnamese-speaking English learners: interdental /θ/, final consonant clusters, /r/ vs /l/, vowel length, word stress, and sentence melody.
           </p>
         </div>
@@ -152,7 +199,7 @@ export function PronunciationLabPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Practice Carousel & Breakdown */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="surface-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between gap-4">
               <button
                 type="button"
@@ -196,7 +243,7 @@ export function PronunciationLabPage() {
                 type="button"
                 onClick={handleRecord}
                 className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold text-white shadow-sm transition-all ${
-                  recording ? 'bg-[#E85555] ring-4 ring-[#FF6B6B]/30' : 'bg-[#FF6B6B] hover:bg-[#E85555]'
+                  recording ? 'bg-[#EF554F] ring-4 ring-[#FF6B61]/30' : 'bg-[#FF6B61] hover:bg-[#EF554F]'
                 }`}
               >
                 {recording ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -344,7 +391,7 @@ export function PronunciationLabPage() {
 
         {/* Right: Minimal Pair Quick Drill + Personal Sound Profile Radar */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm space-y-4">
+          <div className="surface-card rounded-3xl p-6 space-y-4">
             <h2 className="text-base font-extrabold text-[#1A2E4A] dark:text-white">
               Minimal pair ear trainer
             </h2>
@@ -369,18 +416,22 @@ export function PronunciationLabPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm space-y-3">
+          <div className="surface-card rounded-3xl p-6 space-y-3">
             <h2 className="text-base font-extrabold text-[#1A2E4A] dark:text-white">
               Your Sound Profile
             </h2>
             <p className="text-xs text-[#4D617D] dark:text-[#A9B8CF]">
               Updated automatically from every Pronunciation Lab attempt.
             </p>
-            <div className="h-64 w-full">
+            <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <RadarChart data={radarData}>
+                <RadarChart
+                  data={radarData}
+                  outerRadius="60%"
+                  margin={{ top: 18, right: 24, bottom: 18, left: 24 }}
+                >
                   <PolarGrid stroke="rgba(148,163,184,0.3)" />
-                  <PolarAngleAxis dataKey="family" tick={{ fontSize: 10, fill: '#64748B' }} />
+                  <PolarAngleAxis dataKey="family" tick={<RadarLabelTick />} />
                   <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
                   <Tooltip />
                   <Radar name="Clarity" dataKey="score" stroke="#8B7CF6" fill="#8B7CF6" fillOpacity={0.28} strokeWidth={2} />

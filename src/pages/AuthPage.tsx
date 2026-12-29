@@ -14,13 +14,14 @@ interface AuthMeUser {
   targetLevel: string;
 }
 
-export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'settings' }) {
+export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'reset' | 'settings' }) {
   const { navigate } = useRouter();
   const { pushToast } = useApp();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
+  const [resetToken, setResetToken] = useState('');
   const [role, setRole] = useState<'LEARNER' | 'TEACHER'>('LEARNER');
   const [showPwd, setShowPwd] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -123,6 +124,31 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
       }
       setInfo(data.message);
       if (data.devResetToken) setDevToken(data.devResetToken);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+    setBusy(true);
+    try {
+      const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: resetToken.trim(), newPassword: password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Unable to reset password.');
+        return;
+      }
+      setResetToken('');
+      setPassword('');
+      setInfo('Password reset complete. You can sign in now with your new password.');
+      pushToast({ title: 'Password reset!', subtitle: 'All previous sessions were revoked.', tone: 'mint' });
     } finally {
       setBusy(false);
     }
@@ -272,31 +298,39 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-14">
+    <div className="max-w-md mx-auto px-4 py-8 sm:py-10">
       <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-7 sm:p-8 shadow-sm space-y-6">
         <div className="text-center space-y-1.5">
-          <div className="w-12 h-12 rounded-2xl bg-[#FF6B6B]/12 text-[#FF6B6B] flex items-center justify-center mx-auto mb-2">
-            {mode === 'register' ? <UserPlus className="w-6 h-6" /> : mode === 'forgot' ? <MailCheck className="w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
+          <div className="w-12 h-12 rounded-2xl bg-[#FF6B61]/12 text-[#FF6B61] flex items-center justify-center mx-auto mb-2">
+            {mode === 'register' ? <UserPlus className="w-6 h-6" /> : mode === 'forgot' || mode === 'reset' ? <MailCheck className="w-6 h-6" /> : <ShieldCheck className="w-6 h-6" />}
           </div>
-          <h1 className="text-2xl font-extrabold text-[#1A2E4A] dark:text-white">
-            {mode === 'register' ? 'Create your EchoRoom account' : mode === 'forgot' ? 'Reset your password' : 'Welcome back'}
+          <h1 className="text-2xl font-extrabold text-[#182A43] dark:text-white tracking-tight">
+            {mode === 'register'
+              ? 'Create your EchoRoom account'
+              : mode === 'forgot'
+                ? 'Forgot your password?'
+                : mode === 'reset'
+                  ? 'Set a new password'
+                  : 'Welcome back'}
           </h1>
-          <p className="text-xs text-[#4D617D] dark:text-[#A9B8CF]">
+          <p className="text-xs text-[#7C8798] dark:text-[#9FB0C8]">
             {mode === 'register'
               ? 'Save speaking history, CEFR progress, and club access.'
               : mode === 'forgot'
                 ? 'Enter your email to generate a secure reset token.'
-                : 'Sign in with your EchoRoom credentials.'}
+                : mode === 'reset'
+                  ? 'Paste your reset token and choose a new password.'
+                  : 'Sign in with your EchoRoom credentials.'}
           </p>
         </div>
 
         {error && (
-          <div className="rounded-xl bg-[#FF6B6B]/12 border border-[#FF6B6B]/40 px-3.5 py-2.5 text-xs font-semibold text-[#C93B3B] dark:text-[#FFB3B3]">
+          <div className="rounded-xl bg-[#FF6B61]/12 border border-[#FF6B61]/40 px-3.5 py-2.5 text-xs font-semibold text-[#C93B3B] dark:text-[#FFB3B3]">
             {error}
           </div>
         )}
         {info && (
-          <div className="rounded-xl bg-[#2EC4B6]/12 border border-[#2EC4B6]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E9E92] dark:text-[#2EC4B6]">
+          <div className="rounded-xl bg-[#36C9A5]/12 border border-[#36C9A5]/40 px-3.5 py-2.5 text-xs font-semibold text-[#1E9E92] dark:text-[#36C9A5]">
             {info}
           </div>
         )}
@@ -306,10 +340,10 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
           </div>
         )}
 
-        <form onSubmit={mode === 'register' ? handleRegister : mode === 'forgot' ? handleForgot : handleLogin} className="space-y-4">
+        <form onSubmit={mode === 'register' ? handleRegister : mode === 'forgot' ? handleForgot : mode === 'reset' ? handleReset : handleLogin} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-bold mb-1">Full name</label>
+              <label htmlFor="auth-name" className="block text-xs font-bold mb-1 text-[#202B3C] dark:text-[#F8FAFC]">Full name</label>
               <input
                 id="auth-name"
                 name="name"
@@ -319,45 +353,63 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Minh Nguyen"
-                className="w-full h-11 px-3.5 rounded-xl bg-[#FFF9F0] dark:bg-[#101828] border border-[#1A2E4A]/12 dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#FFF9F2] dark:bg-[#101828] border border-[#ECE8E1] dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
               />
             </div>
           )}
 
-          <div>
-            <label htmlFor="auth-email" className="block text-xs font-bold mb-1">Email</label>
-            <input
-              id="auth-email"
-              name="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full h-11 px-3.5 rounded-xl bg-[#FFF9F0] dark:bg-[#101828] border border-[#1A2E4A]/12 dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
-            />
-          </div>
+          {mode === 'reset' ? (
+            <div>
+              <label htmlFor="auth-reset-token" className="block text-xs font-bold mb-1 text-[#202B3C] dark:text-[#F8FAFC]">Reset token</label>
+              <input
+                id="auth-reset-token"
+                name="resetToken"
+                type="text"
+                required
+                value={resetToken}
+                onChange={(e) => setResetToken(e.target.value)}
+                placeholder="Paste your one-time token"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#FFF9F2] dark:bg-[#101828] border border-[#ECE8E1] dark:border-white/12 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
+              />
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="auth-email" className="block text-xs font-bold mb-1 text-[#202B3C] dark:text-[#F8FAFC]">Email</label>
+              <input
+                id="auth-email"
+                name="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full h-11 px-3.5 rounded-xl bg-[#FFF9F2] dark:bg-[#101828] border border-[#ECE8E1] dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
+              />
+            </div>
+          )}
 
           {mode !== 'forgot' && (
             <div>
-              <label htmlFor="auth-password" className="block text-xs font-bold mb-1">Password</label>
+              <label htmlFor="auth-password" className="block text-xs font-bold mb-1 text-[#202B3C] dark:text-[#F8FAFC]">
+                {mode === 'reset' ? 'New password' : 'Password'}
+              </label>
               <div className="relative">
                 <input
                   id="auth-password"
                   name="password"
                   type={showPwd ? 'text' : 'password'}
                   required
-                  minLength={mode === 'register' ? 8 : 1}
+                  minLength={mode === 'register' || mode === 'reset' ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'}
-                  className="w-full h-11 pl-3.5 pr-10 rounded-xl bg-[#FFF9F0] dark:bg-[#101828] border border-[#1A2E4A]/12 dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
+                  placeholder={mode === 'register' || mode === 'reset' ? 'At least 8 characters' : 'Your password'}
+                  className="w-full h-11 pl-3.5 pr-10 rounded-xl bg-[#FFF9F2] dark:bg-[#101828] border border-[#ECE8E1] dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPwd((v) => !v)}
                   aria-label={showPwd ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4D617D] hover:text-[#1A2E4A] dark:hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7C8798] hover:text-[#182A43] dark:hover:text-white"
                 >
                   {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -367,13 +419,13 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
 
           {mode === 'register' && (
             <div>
-              <label htmlFor="auth-role" className="block text-xs font-bold mb-1">Account role</label>
+              <label htmlFor="auth-role" className="block text-xs font-bold mb-1 text-[#202B3C] dark:text-[#F8FAFC]">Account role</label>
               <select
                 id="auth-role"
                 name="role"
                 value={role}
                 onChange={(e) => setRole(e.target.value as 'LEARNER' | 'TEACHER')}
-                className="w-full h-11 px-3 rounded-xl bg-[#FFF9F0] dark:bg-[#101828] border border-[#1A2E4A]/12 dark:border-white/12 text-sm font-semibold"
+                className="w-full h-11 px-3 rounded-xl bg-[#FFF9F2] dark:bg-[#101828] border border-[#ECE8E1] dark:border-white/12 text-sm font-semibold"
               >
                 <option value="LEARNER">Learner</option>
                 <option value="TEACHER">Teacher</option>
@@ -384,24 +436,38 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' | 'forgot' | 'se
           <button
             type="submit"
             disabled={busy}
-            className="w-full h-11 rounded-xl bg-[#FF6B6B] hover:bg-[#E85555] disabled:opacity-50 text-white font-bold text-sm shadow-sm transition-colors"
+            className="w-full h-11 rounded-xl bg-[#FF6B61] hover:bg-[#EF554F] disabled:opacity-50 text-white font-bold text-sm shadow-sm transition-colors"
           >
-            {busy ? 'Please wait...' : mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset token' : 'Sign in'}
+            {busy
+              ? 'Please wait...'
+              : mode === 'register'
+                ? 'Create account'
+                : mode === 'forgot'
+                  ? 'Send reset token'
+                  : mode === 'reset'
+                    ? 'Reset password'
+                    : 'Sign in'}
           </button>
         </form>
 
-        <div className="pt-2 border-t border-[#1A2E4A]/8 dark:border-white/8 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#4D617D] dark:text-[#A9B8CF]">
+        <div className="pt-2 border-t border-[#ECE8E1] dark:border-white/8 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#7C8798] dark:text-[#9FB0C8]">
           {mode === 'login' && (
             <>
-              <Link href="/register" className="text-[#FF6B6B] hover:underline">Create account</Link>
+              <Link href="/register" className="text-[#FF6B61] hover:underline">Create account</Link>
               <Link href="/forgot-password" className="hover:underline">Forgot password?</Link>
             </>
           )}
           {mode === 'register' && (
-            <Link href="/login" className="text-[#FF6B6B] hover:underline mx-auto">Already have an account? Sign in</Link>
+            <Link href="/login" className="text-[#FF6B61] hover:underline mx-auto">Already have an account? Sign in</Link>
           )}
           {mode === 'forgot' && (
-            <Link href="/login" className="text-[#FF6B6B] hover:underline mx-auto">Back to sign in</Link>
+            <>
+              <Link href="/reset-password" className="text-[#FF6B61] hover:underline">Have a token?</Link>
+              <Link href="/login" className="hover:underline">Back to sign in</Link>
+            </>
+          )}
+          {mode === 'reset' && (
+            <Link href="/login" className="text-[#FF6B61] hover:underline mx-auto">Back to sign in</Link>
           )}
         </div>
       </div>

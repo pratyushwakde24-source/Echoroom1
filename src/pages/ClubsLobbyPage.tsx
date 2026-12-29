@@ -19,18 +19,21 @@ export function ClubsLobbyPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E4A] dark:text-white">
+          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#8B7CF6] mb-1.5">
+            Live Social Audio
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#182A43] dark:text-white">
             Social Speaking Clubs
           </h1>
-          <p className="text-[#4D617D] dark:text-[#A9B8CF] mt-2 max-w-2xl">
+          <p className="text-[#7C8798] dark:text-[#9FB0C8] mt-2 max-w-2xl">
             Join small live circles hosted by AI Coach Aria. Open the Teacher Cockpit in a second browser tab to watch silent-student alerts, nudges, and breakout rooms sync in real time.
           </p>
         </div>
         <Link
           href="/cockpit/tech-ai"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A2E4A] dark:bg-white text-white dark:text-[#101828] font-bold text-sm whitespace-nowrap self-start"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#182A43] dark:bg-white text-white dark:text-[#101828] font-bold text-sm whitespace-nowrap self-start shadow-sm hover:opacity-95 transition-opacity"
         >
-          <Radio className="w-4 h-4 text-[#FF6B6B]" />
+          <Radio className="w-4 h-4 text-[#FF6B61]" />
           Open Teacher Cockpit
         </Link>
       </div>
@@ -46,7 +49,7 @@ export function ClubsLobbyPage() {
           {rooms.map((room) => (
             <div
               key={room.id}
-              className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col"
+              className="surface-card surface-card-hover rounded-3xl overflow-hidden flex flex-col"
             >
               <div className="relative aspect-[4/3] bg-gradient-to-br from-[#F5EDE0] to-[#D6F5F1] overflow-hidden">
                 <img
@@ -88,7 +91,7 @@ export function ClubsLobbyPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/clubs/${room.id}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FF6B6B] hover:bg-[#E85555] text-white font-bold text-sm transition-colors"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FF6B61] hover:bg-[#EF554F] text-white font-bold text-sm transition-colors"
                     >
                       Join Room <ArrowRight className="w-4 h-4" />
                     </Link>

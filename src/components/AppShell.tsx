@@ -20,11 +20,11 @@ import { useApp } from '../context/AppContext.tsx';
 import { getXpLevel } from '../lib/gamification.ts';
 
 const NAV_ITEMS = [
+  { href: '/progress', label: 'Dashboard', shortLabel: 'Dashboard', icon: LayoutDashboard, group: 'Overview' },
   { href: '/practice', label: 'AI Rooms', shortLabel: 'Practice', icon: Mic, group: 'Practice' },
   { href: '/lab', label: 'Pronunciation Lab', shortLabel: 'Lab', icon: Radar, group: 'Practice' },
   { href: '/clubs', label: 'Speaking Clubs', shortLabel: 'Clubs', icon: Users, group: 'Community' },
   { href: '/cockpit/tech-ai', label: 'Teacher Cockpit', shortLabel: 'Cockpit', icon: Radio, group: 'Community' },
-  { href: '/progress', label: 'Progress & Drills', shortLabel: 'Progress', icon: TrendingUp, group: 'Growth' },
   { href: '/settings', label: 'Account Settings', shortLabel: 'Account', icon: Settings, group: 'Growth' },
 ];
 
@@ -56,10 +56,11 @@ function getBreadcrumbs(pathname: string): { label: string; href?: string }[] {
       { label: 'Teacher Cockpit' },
     ];
   }
-  if (parts[0] === 'progress') return [{ label: 'Progress & Homework' }];
+  if (parts[0] === 'progress') return [{ label: 'Dashboard & Progress' }];
   if (parts[0] === 'login') return [{ label: 'Sign In' }];
   if (parts[0] === 'register') return [{ label: 'Create Account' }];
-  if (parts[0] === 'forgot-password') return [{ label: 'Reset Password' }];
+  if (parts[0] === 'forgot-password') return [{ label: 'Forgot Password' }];
+  if (parts[0] === 'reset-password') return [{ label: 'Reset Password' }];
   if (parts[0] === 'settings') return [{ label: 'Account Settings' }];
   return [{ label: 'Workspace' }];
 }
@@ -235,38 +236,26 @@ export function AppShell({
     >
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col w-60 shrink-0 border-r sticky top-0 h-screen ${
+        className={`hidden lg:flex flex-col w-64 shrink-0 border-r sticky top-0 h-screen ${
           isCockpit
             ? 'bg-[#0D1422] border-white/10'
-            : 'bg-white dark:bg-[#0D1422] border-[#1A2E4A]/8 dark:border-white/10'
+            : 'bg-white dark:bg-[#0D1422] border-[#ECE8E1] dark:border-white/10'
         }`}
       >
         <div className="h-16 px-5 flex items-center border-b border-inherit">
-          <Link href="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight whitespace-nowrap">
-            <span className="w-8 h-8 rounded-xl bg-[#FF6B6B] text-white flex items-center justify-center shadow-sm">
+          <Link href="/" className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight whitespace-nowrap text-[#182A43] dark:text-white">
+            <span className="w-8 h-8 rounded-xl bg-[#FF6B61] text-white flex items-center justify-center shadow-sm">
               <Mic className="w-4 h-4" />
             </span>
-            <span>
-              Echo<span className="text-[#FF6B6B]">Room</span>
+            <span className={isCockpit ? 'text-white' : ''}>
+              Echo<span className="text-[#FF6B61]">Room</span>
             </span>
           </Link>
         </div>
 
         <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto" aria-label="Workspace navigation">
-          <Link
-            href="/"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-              isCockpit
-                ? 'text-[#A9B8CF] hover:text-white hover:bg-white/5'
-                : 'text-[#4D617D] dark:text-[#A9B8CF] hover:bg-[#F5EDE0]/70 dark:hover:bg-white/5 hover:text-[#1A2E4A] dark:hover:text-white'
-            }`}
-          >
-            <LayoutDashboard className="w-4 h-4 shrink-0" />
-            Home
-          </Link>
-
-          <p className="px-3 pt-4 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#94A3B8]">
-            Studio
+          <p className="px-3 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-[#7C8798]">
+            Workspace
           </p>
           {NAV_ITEMS.map((item) => {
             const active = isNavActive(item.href);
@@ -274,19 +263,38 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                   active
-                    ? 'bg-[#FF6B6B]/12 text-[#E85555] dark:text-[#FF8C8C] shadow-xs'
+                    ? isCockpit
+                      ? 'bg-[#FF6B61]/18 text-white'
+                      : 'bg-[#FF6B61]/12 text-[#EF554F] dark:text-[#FF8C8C]'
                     : isCockpit
                       ? 'text-[#A9B8CF] hover:text-white hover:bg-white/5'
-                      : 'text-[#4D617D] dark:text-[#A9B8CF] hover:bg-[#F5EDE0]/70 dark:hover:bg-white/5 hover:text-[#1A2E4A] dark:hover:text-white'
+                      : 'text-[#4D617D] dark:text-[#A9B8CF] hover:bg-[#F5F0E8]/80 dark:hover:bg-white/5 hover:text-[#182A43] dark:hover:text-white'
                 }`}
               >
-                <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#FF6B6B]' : ''}`} />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#FF6B61]"
+                  />
+                )}
+                <item.icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#FF6B61]' : ''}`} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
+          <Link
+            href="/"
+            className={`flex items-center gap-3 px-3 py-2.5 mt-2 rounded-xl text-sm font-semibold transition-colors ${
+              isCockpit
+                ? 'text-[#A9B8CF] hover:text-white hover:bg-white/5'
+                : 'text-[#7C8798] dark:text-[#9FB0C8] hover:bg-[#F5F0E8]/80 dark:hover:bg-white/5 hover:text-[#182A43] dark:hover:text-white'
+            }`}
+          >
+            <TrendingUp className="w-4 h-4 shrink-0" />
+            Academy Home
+          </Link>
         </nav>
 
         {/* Bottom Learner Profile & XP card */}
@@ -412,12 +420,14 @@ export function AppShell({
                   <Link
                     href="/"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2 text-lg font-extrabold"
+                    className="flex items-center gap-2 text-lg font-extrabold text-[#182A43] dark:text-white"
                   >
-                    <span className="w-8 h-8 rounded-xl bg-[#FF6B6B] text-white flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-xl bg-[#FF6B61] text-white flex items-center justify-center">
                       <Mic className="w-4 h-4" />
                     </span>
-                    Echo<span className="text-[#FF6B6B]">Room</span>
+                    <span>
+                      Echo<span className="text-[#FF6B61]">Room</span>
+                    </span>
                   </Link>
                   <button
                     type="button"

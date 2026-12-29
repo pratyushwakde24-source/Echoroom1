@@ -41,14 +41,17 @@ export function PracticePickerPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E4A] dark:text-white">
+          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#8B7CF6] mb-1.5">
+            AI Speaking Studios
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#182A43] dark:text-white">
             Choose a speaking room
           </h1>
-          <p className="text-[#4D617D] dark:text-[#A9B8CF] mt-2 max-w-2xl">
+          <p className="text-[#7C8798] dark:text-[#9FB0C8] mt-2 max-w-2xl">
             Every room gives you an expressive AI partner, live fluency tracking, vocabulary hint chips, and tap-to-speak replies if your microphone is muted or denied.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F5EDE0] dark:bg-[#182338] border border-[#1A2E4A]/8 dark:border-white/8">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-2xl bg-[#F5F0E8] dark:bg-[#182338] border border-[#ECE8E1] dark:border-white/8">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -80,7 +83,7 @@ export function PracticePickerPage() {
               <Link
                 key={s.id}
                 href={`/practice/${s.id}`}
-                className="group rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col justify-between"
+                className="group surface-card surface-card-hover rounded-3xl p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
@@ -105,11 +108,11 @@ export function PracticePickerPage() {
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-[#1A2E4A]/8 dark:border-white/8 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#4D617D] dark:text-[#A9B8CF]">
+                <div className="mt-6 pt-4 border-t border-[#ECE8E1] dark:border-white/8 flex items-center justify-between">
+                  <span className="text-xs font-semibold text-[#7C8798] dark:text-[#9FB0C8]">
                     {s.category.charAt(0) + s.category.slice(1).toLowerCase()}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF6B6B] group-hover:translate-x-1 transition-transform">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FF6B61] group-hover:translate-x-1 transition-transform">
                     Enter room <ArrowRight className="w-4 h-4" />
                   </span>
                 </div>

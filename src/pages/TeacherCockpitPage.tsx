@@ -71,6 +71,11 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
   }
 
   const silentStudents = room.participants.filter((p) => p.silentSec >= 60);
+  const avgFluency =
+    room.participants.length > 0
+      ? Math.round(room.participants.reduce((sum, p) => sum + p.fluencyScore, 0) / room.participants.length)
+      : 0;
+  const totalTalkSec = room.participants.reduce((sum, p) => sum + p.speakingTimeSec, 0);
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-[#101828] text-[#F8FAFC]">
@@ -84,11 +89,11 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to {room.topic}
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Teacher Cockpit · {room.topic}
             </h1>
             <p className="text-xs text-[#A9B8CF] font-mono mt-1 flex flex-wrap items-center gap-2">
-              <span className={sseStatus === 'connected' ? 'text-[#2EC4B6] font-bold' : 'text-[#FFD166]'}>
+              <span className={sseStatus === 'connected' ? 'text-[#36C9A5] font-bold' : 'text-[#FFD166]'}>
                 ● SSE {sseStatus}
               </span>
               <span>· {room.participants.length} learners (simulated peers)</span>
@@ -102,7 +107,7 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
                 type="button"
                 disabled={acting}
                 onClick={() => void dispatchAction({ type: 'reunite' }, 'Breakouts reunited')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2EC4B6] hover:bg-[#1E9E92] text-[#101828] font-bold text-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#36C9A5] hover:bg-[#2AB391] text-[#101828] font-bold text-xs transition-colors"
               >
                 <GitMerge className="w-4 h-4" /> Reunite circle
               </button>
@@ -111,7 +116,7 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
                 type="button"
                 disabled={acting}
                 onClick={() => void dispatchAction({ type: 'breakout' }, 'Split into 2 breakouts')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#8B7CF6] hover:bg-[#7A6AE6] text-white font-bold text-xs"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#8B7CF6] hover:bg-[#7A6AE6] text-white font-bold text-xs transition-colors"
               >
                 <Split className="w-4 h-4" /> Pair into breakouts
               </button>
@@ -120,7 +125,7 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
               type="button"
               disabled={acting}
               onClick={() => void dispatchAction({ type: 'power_card' }, 'Power Card sent')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFD166] text-[#101828] font-bold text-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FFD166] hover:bg-[#F5C24D] text-[#101828] font-bold text-xs transition-colors"
             >
               <Gem className="w-4 h-4" /> Drop Power Card
             </button>
@@ -128,10 +133,38 @@ export function TeacherCockpitPage({ roomId }: { roomId: string }) {
               type="button"
               disabled={acting}
               onClick={() => void dispatchAction({ type: 'lightning' }, 'Lightning Round toggled')}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-colors"
             >
               <Zap className="w-4 h-4 text-[#FFD166]" /> Lightning
             </button>
+          </div>
+        </div>
+
+        {/* Classroom KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="rounded-2xl bg-[#182338] border border-white/10 p-4">
+            <p className="text-[11px] font-mono uppercase tracking-wide text-[#A9B8CF]">Active Learners</p>
+            <p className="font-mono text-2xl font-extrabold tabular-nums text-white mt-1">
+              {room.participants.length}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#182338] border border-white/10 p-4">
+            <p className="text-[11px] font-mono uppercase tracking-wide text-[#A9B8CF]">Avg Fluency</p>
+            <p className="font-mono text-2xl font-extrabold tabular-nums text-[#36C9A5] mt-1">
+              {avgFluency}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#182338] border border-white/10 p-4">
+            <p className="text-[11px] font-mono uppercase tracking-wide text-[#A9B8CF]">Silent Alerts (&gt;60s)</p>
+            <p className={`font-mono text-2xl font-extrabold tabular-nums mt-1 ${silentStudents.length > 0 ? 'text-[#FF6B61]' : 'text-[#36C9A5]'}`}>
+              {silentStudents.length}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-[#182338] border border-white/10 p-4">
+            <p className="text-[11px] font-mono uppercase tracking-wide text-[#A9B8CF]">Total Talk Time</p>
+            <p className="font-mono text-2xl font-extrabold tabular-nums text-white mt-1">
+              {Math.floor(totalTalkSec / 60)}m {totalTalkSec % 60}s
+            </p>
           </div>
         </div>
 

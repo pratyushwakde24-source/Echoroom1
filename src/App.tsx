@@ -60,6 +60,8 @@ function EchoRoomRoutes() {
     page = <AuthPage mode="register" />;
   } else if (pathname === '/forgot-password') {
     page = <AuthPage mode="forgot" />;
+  } else if (pathname === '/reset-password') {
+    page = <AuthPage mode="reset" />;
   } else if (pathname === '/settings') {
     page = <AuthPage mode="settings" />;
   } else {

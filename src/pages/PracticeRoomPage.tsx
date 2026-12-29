@@ -705,17 +705,45 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
           {/* AI Persona Orb Stage */}
           <div className="rounded-3xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/10 dark:border-white/10 p-6 flex flex-col sm:flex-row items-center gap-6 shadow-sm">
             <WaveformOrb
-              size={128}
-              speaking={isAiSpeaking || isListening}
+              size={132}
+              state={
+                micWarning
+                  ? 'error'
+                  : isAiSpeaking
+                    ? 'speaking'
+                    : isListening
+                      ? 'listening'
+                      : isThinking
+                        ? 'processing'
+                        : 'idle'
+              }
               energy={energy}
               colorA={scenario.persona.avatarColor}
-              colorB="#2EC4B6"
+              colorB="#36C9A5"
               colorC="#8B7CF6"
             />
             <div className="flex-1 text-center sm:text-left">
-              <p className="text-xs font-mono font-semibold text-[#8B7CF6]">
-                {scenario.persona.name} · {scenario.persona.role}
-              </p>
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <p className="text-xs font-mono font-semibold text-[#8B7CF6]">
+                  {scenario.persona.name} · {scenario.persona.role}
+                </p>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase ${
+                    micWarning
+                      ? 'bg-[#EF554F]/15 text-[#EF554F]'
+                      : isAiSpeaking
+                        ? 'bg-[#FF6B61]/15 text-[#EF554F]'
+                        : isListening
+                          ? 'bg-[#36C9A5]/15 text-[#24A888]'
+                          : isThinking
+                            ? 'bg-[#8B7CF6]/15 text-[#5B4BC4] dark:text-[#C4BCFF]'
+                            : 'bg-[#F5F0E8] dark:bg-[#1E2C45] text-[#7C8798]'
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                  {micWarning ? 'Fallback' : isAiSpeaking ? 'Speaking' : isListening ? 'Listening' : isThinking ? 'Thinking' : 'Ready'}
+                </span>
+              </div>
               <p className="text-lg font-bold text-[#1A2E4A] dark:text-white mt-1 leading-snug">
                 {messages.filter((m) => m.speaker === 'AI').slice(-1)[0]?.text ?? scenario.openingLine}
               </p>
@@ -837,10 +865,10 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
               type="button"
               onClick={toggleMic}
               aria-label={isListening ? 'Stop recording' : 'Start speaking with microphone'}
-              className={`shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center shadow-md transition-all ${
+              className={`shrink-0 w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg transition-all ${
                 isListening
-                  ? 'bg-[#FF6B6B] text-white scale-105 ring-4 ring-[#FF6B6B]/30'
-                  : 'bg-[#1A2E4A] dark:bg-[#FF6B6B] text-white hover:opacity-95'
+                  ? 'bg-[#EF554F] text-white scale-105 ring-4 ring-[#FF6B61]/35'
+                  : 'bg-[#FF6B61] hover:bg-[#EF554F] text-white'
               }`}
             >
               {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -858,14 +886,14 @@ export function PracticeRoomPage({ scenarioId }: { scenarioId: string }) {
                 type="text"
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
-                placeholder="Or type your spoken response..."
-                className="flex-1 h-14 px-4 rounded-2xl bg-white dark:bg-[#182338] border border-[#1A2E4A]/12 dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#2EC4B6]"
+                placeholder="Type your response..."
+                className="flex-1 h-14 px-4 rounded-2xl bg-white dark:bg-[#182338] border border-[#ECE8E1] dark:border-white/12 text-sm focus:outline-none focus:ring-2 focus:ring-[#36C9A5]"
               />
               <button
                 type="submit"
                 disabled={!draftText.trim() || isThinking}
                 aria-label="Send response"
-                className="h-14 px-5 rounded-2xl bg-[#2EC4B6] hover:bg-[#1E9E92] disabled:opacity-40 text-white font-bold inline-flex items-center gap-1.5"
+                className="h-14 px-5 rounded-2xl bg-[#36C9A5] hover:bg-[#2AB391] disabled:opacity-40 text-white font-bold inline-flex items-center gap-1.5 transition-colors"
               >
                 <Send className="w-4 h-4" />
                 <span className="hidden sm:inline">Send</span>
