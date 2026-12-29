@@ -100,7 +100,20 @@ export function generateAdaptiveExercises(profile: LearnerIntelligenceProfile): 
   }
 
   // 4. Pace balancing (faster is NOT automatically better)
-  if (profile.avgWpm > 0 && profile.avgWpm < 100) {
+  if (profile.avgWpm > 150) {
+    exercises.push({
+      id: 'ex-pace-slowdown',
+      title: 'Controlled Pacing & Pause Sprint',
+      type: 'RETELL',
+      difficulty: profile.currentCefr,
+      href: '/practice/job-interview',
+      objective: 'Ease speaking pace into the calm 100–150 WPM executive range.',
+      instructions: 'Pause for one full beat at every period and emphasize key nouns slowly.',
+      expectedDurationMin: 3,
+      evaluationCriteria: ['100–150 WPM pace', 'Clear phrasing breaks', 'Confident tone'],
+      reason: `Current average pace is ${profile.avgWpm} WPM (above 150 target band).`,
+    });
+  } else if (profile.avgWpm > 0 && profile.avgWpm < 100) {
     exercises.push({
       id: 'ex-pace-flow',
       title: 'Rhythm & Flow Builder',
