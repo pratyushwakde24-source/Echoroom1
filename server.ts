@@ -960,8 +960,8 @@ async function startServer() {
         nodeEnv: process.env.NODE_ENV || 'development',
         aiMode: cfg.aiMode,
         agoraConfigured: cfg.agoraConfigured,
-        storageMode: 'local_json_ephemeral',
-        deploymentTier: 'demo_only',
+        storageMode: isPostgresConfigured() ? 'postgresql' : 'local_json_ephemeral',
+        deploymentTier: isPostgresConfigured() ? 'production_db_ready' : 'demo_only',
       }),
     );
   });
