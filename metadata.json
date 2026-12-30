@@ -1,6 +1,0 @@
-{
-  "name": "EchoRoom",
-  "description": "Real-time AI speaking academy with a live fluency HUD, per-phoneme pronunciation coaching, social speaking clubs, and a teacher cockpit.",
-  "requestFramePermissions": ["microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

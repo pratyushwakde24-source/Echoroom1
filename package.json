@@ -1,7 +1,8 @@
 {
-  "name": "react-example",
+  "name": "echoroom",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "EchoRoom — Real-Time AI Speaking Academy with live fluency intelligence, adaptive coaching, pronunciation practice, and collaborative speaking clubs.",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

@@ -1,81 +1,95 @@
 # EchoRoom — Real-Time AI Speaking Academy
 
-![Mode](https://img.shields.io/badge/RTC-SIM%20%2F%20LIVE-2EC4B6)
-![Fluency](https://img.shields.io/badge/Fluency%20Engine-100%25%20Local-FF6B6B)
-![Tests](https://img.shields.io/badge/Tests-Vitest%20Green-8B7CF6)
-![Stack](https://img.shields.io/badge/Stack-React%20%2B%20Vite%20%2B%20Express-1A2E4A)
+![Live](https://img.shields.io/badge/Live-echoroom--dzb4.onrender.com-36C9A5)
+![AI](https://img.shields.io/badge/AI-Google%20Gemini-8B7CF6)
+![RTC](https://img.shields.io/badge/Voice-Agora%20RTC%20%2F%20SIM-FF6B61)
+![Tests](https://img.shields.io/badge/Tests-45%2F45%20Passing-36C9A5)
+![Stack](https://img.shields.io/badge/Stack-React%2019%20%2B%20TypeScript%20%2B%20PostgreSQL-182A43)
 
-Hundreds of millions of learners study English for 10+ years — then freeze when someone asks a simple question. The problem was never grammar. It is that nobody gave them a safe, live place to speak spontaneously with instant feedback and zero embarrassment. **EchoRoom** is a gym for your voice: live AI conversation rooms with a real-time fluency HUD, per-phoneme pronunciation coaching tailored for Vietnamese learners, social speaking clubs hosted by AI Coach Aria, and a real-time teacher cockpit that makes silent learners visible.
+An AI-powered speaking academy combining real-time conversation practice, fluency intelligence, adaptive learning, pronunciation practice, and collaborative speaking experiences.
+
+**Live Application:** [https://echoroom-dzb4.onrender.com](https://echoroom-dzb4.onrender.com)
+
+---
+
+## Core Features
+
+- **AI Speaking Rooms (6 Scenarios):** Live conversation practice across *Job Interview*, *Coffee Shop*, *Airport Check-in*, *IELTS Speaking Part 2*, *Small Talk at a Party*, and *Salary Negotiation* powered by Google Gemini with deterministic branching fallbacks and zero-mic tap-to-speak chips.
+- **Live Fluency Intelligence HUD:** Real-time local calculation of WPM (`100–150` target band), English + Vietnamese transfer filler detection, live silence/pause timers, confidence waveform, and turn-by-turn score deltas.
+- **AI Speaking Intelligence & Adaptive Coach:**
+  - Speech transcript analyzer (`src/lib/intelligence/analyzer.ts`) separating directly measured metrics from transcript-derived estimates.
+  - Structured multi-session CEFR estimator (`src/lib/intelligence/cefr.ts`) with honest confidence levels and non-certification disclosure.
+  - Adaptive exercise generator (`src/lib/intelligence/exercises.ts`) targeting recurring grammar fixes, excessive fillers, overly fast (`>150 WPM`) or slow (`<100 WPM`) pace, and weakest pronunciation families.
+- **Pronunciation Lab:** 12 targeted sentences with IPA transcriptions, slow audio playback, minimal-pair ear trainer, SVG mouth-shape guides, and a responsive Sound Profile radar chart.
+- **Social Speaking Clubs & Teacher Cockpit:** Interactive club rooms backed by Agora RTC (`LIVE` / `SIM`) + real-time Server-Sent Events (SSE) synced with a Teacher Cockpit featuring silent-learner alerts, Vocabulary Power Cards, Lightning Rounds, breakouts, and a live KPI strip.
+- **Authentication & Multi-User Persistence:** Native `crypto.scrypt` password hashing, `HttpOnly` / `Secure` / `SameSite=Lax` sessions, CSRF origin checks, RBAC, and tenant-isolated PostgreSQL storage on Neon.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  UI["React UI (Rooms, HUD, Lab, Clubs, Cockpit, Progress)"] --> RTC["IRTCClient Interface"]
-  RTC --> SIM["SimRTCClient (Zero-key SIM mode · 40–120ms jitter)"]
-  RTC --> AGORA["AgoraRTCClient (LIVE mode via /api/agora/token)"]
-  UI --> VOICE["Web Speech API (STT/TTS + tap-to-speak chips)"]
-  UI --> FLUENCY["Local Fluency Engine (WPM, Fillers, Pauses, Confidence)"]
+  UI["React 19 + Vite UI"] --> RTC["IRTCClient (Agora LIVE / SIM)"]
+  UI --> VOICE["Web Speech API (STT / TTS + Tap Chips)"]
+  UI --> INTEL["Local Fluency & AI Intelligence Engine"]
   UI --> API["Express Server (server.ts)"]
-  API --> AI["Tutor Brain (Scripted Trees ⇄ Optional Gemini API)"]
-  API --> SSE["SSE Realtime Hub (Clubs ⇄ Teacher Cockpit)"]
-  API --> STORE["Persistent JSON Store (data/echoroom.db.json)"]
+  API --> AI["Google Gemini (@google/genai) + Scripted Fallback"]
+  API --> TOKEN["Server-Signed Agora RTC Tokens"]
+  API --> DB["PostgreSQL (Neon) / Local Demo JSON"]
+  API --> SSE["SSE Hub (Clubs <-> Teacher Cockpit)"]
 ```
 
-## Tech Stack
+## Technology Stack
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS v4, Framer Motion |
-| Charts & Audio | Recharts, Custom Canvas Waveform, Web Speech API |
-| Real-Time | `IRTCClient` (`SimRTCClient` / `AgoraRTCClient`), Server-Sent Events (SSE) |
-| AI Upgrade | `@google/genai` (`gemini-helium` via Interactions API) + deterministic branching trees |
-| Persistence | Server-authoritative atomic JSON store seeded with Minh, 6 scenarios, 3 sessions, 3 clubs |
-| Testing | Vitest |
-| Typography | Plus Jakarta Sans (UI) + JetBrains Mono (metrics/telemetry) |
+| Frontend | React 19, Vite 8, TypeScript 7, Tailwind CSS v4, Framer Motion, Recharts |
+| Backend | Node.js, Express 4, Zod, Server-Sent Events (SSE) |
+| Database | PostgreSQL (Neon Free in production) with versioned SQL migrations (`db/migrations/`) |
+| AI Coach | Google Gemini (`@google/genai`, default `gemini-3.5-flash-lite`) + scripted fallback |
+| Real-Time Voice | `agora-rtc-sdk-ng` + server-side `agora-token` builder |
+| Auth & Security | Native `crypto.scrypt`, SHA-256 opaque sessions, `HttpOnly`/`Secure` cookies, CSRF checks |
+| Testing | Vitest (`9` test files, `45/45` tests passing) |
 
-## Quickstart
+## Local Setup
 
 ```bash
 npm install
+cp .env.example .env
 npm test
 npm run build
 npm run dev
 ```
 
-Open `http://localhost:3000`. All API keys in `.env.example` are **completely optional** — copy `.env.example` to `.env` to customize:
+Open `http://localhost:3000`. Leave API keys blank to run safely in automatic mock/simulation mode (`DEMO_MODE=auto`).
 
-### Environment Variables & Mock / Live Modes
+### Environment Variables
 
-| Variable | Default | Scope | Purpose |
-| --- | --- | --- | --- |
-| `NODE_ENV` | `development` | Server | `development` uses Vite middleware; `production` serves `dist/` |
-| `PORT` | `3000` | Server | Express HTTP server port |
-| `DEMO_MODE` | `auto` | Server | `auto` detects configured keys safely; `mock` forces scripted AI + SIM RTC |
-| `GEMINI_API_KEY` | *(empty)* | **Server-only secret** | Upgrades AI tutor (`src/server/ai.ts`); falls back to scripted branching trees when empty |
-| `GEMINI_MODEL` | `gemini-helium` | Server | Optional Gemini model override |
-| `AGORA_APP_ID` | *(empty)* | Server | Optional Agora App ID for token endpoint config |
-| `AGORA_APP_CERTIFICATE` | *(empty)* | **Server-only secret** | Used server-side only to sign tokens; never exposed to the browser |
-| `APP_URL` | *(empty)* | Optional | Hosted application URL |
+| Variable | Scope | Purpose |
+| --- | --- | --- |
+| `NODE_ENV` | Server | `development` or `production` |
+| `PORT` | Server | HTTP server port (default `3000`) |
+| `DEMO_MODE` | Server | `auto` detects available keys; `mock` forces scripted AI + SIM RTC |
+| `REQUIRE_AUTH` | Server | Enforces authenticated routes in production (`true` on Render) |
+| `DATABASE_URL` | **Server-only secret** | PostgreSQL connection string (Neon in production; optional locally) |
+| `GEMINI_API_KEY` | **Server-only secret** | Google Gemini API key (optional; falls back to scripted tutor) |
+| `GEMINI_MODEL` | Server | Optional model override (default `gemini-3.5-flash-lite`) |
+| `AGORA_APP_ID` | Server | Agora App ID for RTC channel joining |
+| `AGORA_APP_CERTIFICATE` | **Server-only secret** | Server-side token signing certificate (never sent to browser) |
+| `SESSION_SECRET` | **Server-only secret** | Session signing secret |
+| `ALLOWED_ORIGIN` / `APP_BASE_URL` | Server | Public HTTPS origin for CORS/CSRF protection |
+| `EMAIL_PROVIDER` / `EMAIL_API_KEY` | **Server-only secret** | Optional transactional email (unconfigured on the $0 demo) |
 
-- **Running with no API keys:** Leave `GEMINI_API_KEY`, `AGORA_APP_ID`, and `AGORA_APP_CERTIFICATE` blank. EchoRoom automatically boots in deterministic **SIMULATION** mode (`DEMO_MODE=auto` or `mock`).
-- **Configuring Gemini:** Paste your key into `GEMINI_API_KEY=` in `.env` and restart the server. `DEMO_MODE=auto` automatically switches `aiMode` from `scripted` to `gemini`.
-- **Configuring Agora:** Paste `AGORA_APP_ID=` and `AGORA_APP_CERTIFICATE=` in `.env`. Keep `AGORA_APP_CERTIFICATE` strictly server-side. *(Note: `agora-rtc-sdk-ng` and `agora-token` are not yet bundled in this repo, so rooms honestly remain in `SIM` mode until the real SDK is attached.)*
-- **Persistence:** EchoRoom stores data locally in `data/echoroom.db.json` (no `DATABASE_URL` required).
+## Production Deployment
 
-## 3-Minute Demo Script
+- **Hosting:** Render Free Web Service (`srv-dcpm36sipgvc73b8l3lg`, auto-deploys from `main`).
+- **Database:** Neon Free PostgreSQL (`ap-southeast-1`, versioned migrations `001`–`003`).
+- **Health Endpoints:** `GET /api/health` and `GET /api/ready`.
 
-1. **Landing (`/`)**: Admire the warm cream hero, live breathing waveform orb, proof band, and 3-feature bento grid.
-2. **AI 1-on-1 Room (`/practice/job-interview`)**: Click **Start Job Interview**. Speak with your mic **or** tap the quick-reply chips (works even when microphone permission is denied). Watch the **Live Fluency HUD** update WPM, filler flashes (try the chip containing `"Um"` or `"I am agree"`), pauses, confidence waveform, and circular score ring.
-3. **Report Card**: Click **End Session** to inspect your Recharts WPM timeline, score deltas vs. Minh's prior session, TTS clip highlight, gentle correction card, and 3 newly generated homework drills.
-4. **Pronunciation Lab (`/lab`)**: Click **Listen slowly**, then test **Simulate common error** vs. **Simulate native-clear reading** to inspect per-phoneme bars, SVG mouth diagrams, minimal pairs (`think/sink`, `ship/sheep`), and your persistent Sound Profile radar chart.
-5. **Social Speaking Club (`/clubs/tech-ai`)**: Watch Coach Aria drop a flying **Vocabulary Power Card**, trigger a **Lightning Round**, and speak or tap replies to hear simulated club members respond.
-6. **Teacher Cockpit (`/cockpit/tech-ai`)**: Open alongside the club room in a **second tab**. Click **Nudge Tomas** to send a private hint banner live via SSE, inspect the 15-second class fluency heatmap, execute an **AI Co-pilot** suggestion, and click **Pair into breakouts** → **Reunite circle**.
-7. **Progress & Gamification (`/progress`)**: Review Minh's 6-day streak flame, CEFR B1→B2 progress bar, trend charts, badge shelf, and click **Mark complete** on a homework drill for a confetti burst and streak increment.
+## Honest Limitations
 
-## Engineering Notes
-
-- **Local-First Fluency Math**: WPM, filler detection (English + Vietnamese transfer fillers `"à"`, `"ừm"`, `"kiểu"`), pause timing (>1.5s), and CEFR estimation run locally with zero LLM latency so feedback updates immediately while speaking.
-- **RTC Abstraction**: UI rooms consume only `IRTCClient` (`join`, `leave`, `onVolumeIndicator`, `onMessage`, `sendMessage`, `getLatencyMs`), letting SIM and LIVE modes swap without touching component code.
-- **Demo Reliability**: Every speaking mode provides first-class **tap-to-speak chips** so the entire academy works with microphone permissions denied.
-- **Accessibility**: Keyboard-navigable controls, `aria-live="polite"` transcript streams, captions always visible, WCAG AA contrast across light & dark themes, and full `prefers-reduced-motion` support.
+- **Pronunciation Lab Scoring:** Uses transcript-derived heuristic alignment (`TRANSCRIPT-DERIVED ESTIMATE`), not raw acoustic phoneme alignment.
+- **CEFR Estimates:** AI-estimated from recorded practice transcripts and timing — not an official CEFR certification.
+- **Speaking Club AI Peers:** Clearly labeled `AI PERSONA` alongside real Agora channel participants.
+- **Physical Two-Device Agora Audio:** Token generation, channel allowlist, and browser signaling are verified; physical two-device human-to-human microphone exchange remains unverified.
+- **Email Delivery:** Transactional email provider is intentionally unconfigured for the $0/month hackathon demo.
+- **Render Free Sleep:** Free web instances spin down after inactivity (~30–50s cold start).
